@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Flock heights test</title>
-<meta name="claude:search" content="A one-phone test of a bird flock game with heights to drift between. Tap to flap on the beat, swipe twice to climb or drop a lane, rest behind a teammate, and move together before storms arrive. Only the leading bird sees what is ahead, and the flock flies in a line, in pairs or spread out to suit it. Soft drifting dusk weather, sliders for the timing, and results showing how early each move was. Also: rhythm game, lane dodging, formation flying.">
+<title>Flock</title>
+<meta name="claude:search" content="Flock, a bird migration race. Flap on the beat, rest behind teammates, change height and shape for the weather, swap who leads, and beat the other flock. Solo against a computer flock or two flocks of up to four phones. Also: rhythm game, drafting, relay race, team game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -28,6 +28,18 @@ button:disabled{opacity:.45;cursor:default}
 .sheet h2{font-size:26px;line-height:1.1}
 .how{margin-top:4px}.how b{display:block;margin-top:10px;line-height:1.1}
 .how b{font-size:21px;color:#b32a18;white-space:nowrap}
+.pos{font:700 18px/1.05 "Barlow Condensed",sans-serif}
+.slot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:6px;align-items:center;margin-top:6px}
+.slot .pick{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;text-align:left;padding:4px 10px 4px 4px;background:#fff;min-height:58px;border-left:7px solid var(--c);line-height:1.15}
+.slot small{display:block;font:500 14px/1.2 Barlow,sans-serif}.slot canvas,#roster canvas{width:58px;height:46px;background:#4f8f9c;border-radius:8px}.slot>button{background:#ffe1bf}
+.you{display:inline-block;background:var(--coral);color:#fff;border-radius:5px;padding:0 6px;font-size:14px;margin-left:5px}.xp{display:inline-block;background:var(--ink);color:#fff;border-radius:5px;padding:0 6px;font-size:14px;margin-left:5px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+#pick{position:fixed;inset:0;z-index:5;overflow:auto;background:#0c2f3ae6;padding:16px}#pick>.sheet{max-width:680px;margin:0 auto}
+#roster section{border-radius:14px;padding:12px;margin-top:12px;background:var(--c)}#roster h3{font-size:22px;line-height:1.1}#roster p{font-size:15px;line-height:1.3;margin:2px 0 8px}#roster section div{display:grid;gap:6px}
+@media(min-width:620px){#roster section div{grid-template-columns:repeat(3,minmax(0,1fr))}}#roster canvas{float:right}
+#roster button{background:#fff;text-align:left;padding:8px 10px;border:2px solid transparent;line-height:1.15}#roster button[aria-pressed=true]{border-color:var(--coral)}#roster small{display:block;font:500 14px/1.3 Barlow,sans-serif}
+.bars{display:grid;grid-template-columns:58px 1fr;gap:2px 6px;align-items:center;font:500 14px/1.2 Barlow,sans-serif;margin-top:5px}.bars i{height:6px;border-radius:3px;background:#0c2f3a1f;overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:var(--w);background:var(--good)}
+summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 #shapes{display:grid;gap:10px;margin-top:10px}#shapes div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center}#shapes canvas{width:132px;height:84px;border-radius:12px;background:#4f8f9c}#shapes b{display:block;font-size:21px;line-height:1.15;color:#b32a18}
 .tune{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;margin-top:10px}
 .tune input{grid-column:1/-1;width:100%;height:36px;accent-color:var(--coral)}
@@ -38,22 +50,27 @@ button:disabled{opacity:.45;cursor:default}
 #go button{width:100%;min-height:56px;font-size:24px;background:var(--coral);color:#fff}
 </style>
 <div id="lobby"><main>
-<h1>Flock heights test</h1>
-<p>Test 6. Stay together while the sky tries to split you up.</p>
-<canvas id="hero" role="img" aria-label="Four birds in one line, with dark weather gathering ahead"></canvas>
+<h1>Flock</h1>
+<p>Test 8. Four birds, one long flight. Beat the other flock and get everyone home.</p>
+<canvas id="hero" role="img" aria-label="Your four birds in a line at dusk"></canvas>
+<section class="sheet"><h2>Your flock</h2><p>Tap a bird to change it. The arrows change who starts where.</p><div id="slots"></div></section>
+<section class="sheet"><h2>Rival flock</h2><div class="seg three" id="diff"></div></section>
 <section class="sheet"><h2>Mode</h2><div class="seg" id="mode"></div><p id="modeT" style="margin-top:8px"></p></section>
-<section class="sheet"><h2>How to fly</h2><div class="how">
+<section class="sheet"><h2>How to fly</h2><button id="tut" style="background:#ffe1bf;padding:0 16px;margin:8px 0 4px">Play the tutorial</button><div class="how">
 <b>Tap</b><span>Flap on the beat. The ring closes on your bird when it's time.</span>
 <b>Swipe twice</b><span>Move up or down one height. The first swipe is a signal, the second one moves you. Swipes count as flaps, so keep the rhythm.</span>
 <b>Swipe left or right</b><span>Move up or drop back one place. Nobody can take the front: when the leader swipes left, they go to the back and everyone moves up.</span>
 <b>Rest</b><span>You recover behind a teammate at your own height. In a Flying V the outside birds rest too.</span>
+<b>Surge</b><span>The line through your flock fills as everyone flaps on the beat. It turns yellow, then blue. When it's full, the whole flock surges.</span>
+<b>The right leader</b><span>Climbers lead best through storms, workhorses into a headwind, sprinters on a tailwind and gliders in warm air.</span>
 <b>The leader sees</b><span>Only the bird in front can see what's coming. Flying together, the leader calls it out loud and everyone else listens. Flying solo, your first swipe tips off the flock.</span></div></section>
 <section class="sheet"><h2>Three shapes</h2><div id="shapes">
 <div><canvas></canvas><p><b>Line</b>Everyone at one height. Shelter from a headwind.</p></div>
 <div><canvas></canvas><p><b>Pairs</b>Two and two. Slips through gaps in a storm.</p></div>
 <div><canvas></canvas><p><b>Flying V</b>Leader in the middle, one bird behind, one high and one low. Rides a tailwind and warm air.</p></div></div></section>
-<section class="sheet"><h2>When should things happen?</h2><p>All timing is in beats. Try a run, then change one slider at a time.</p><div id="tunes"></div><button id="reset" style="background:#ffe1bf;padding:0 16px;margin-top:8px">Reset to default</button></section>
+<section class="sheet"><details><summary>Tune the feel</summary><p>All timing is in beats. In a room, the host's settings count.</p><div id="tunes"></div><button id="reset" style="background:#ffe1bf;padding:0 16px;margin-top:8px">Reset to default</button></details></section>
 </main><div id="go"><button id="start">Fly solo</button><button id="tog">Fly together</button></div></div>
+<div id="pick" hidden><div class="sheet"><h2 id="rosterT">Pick a bird</h2><p>Expert birds are stronger, with less room for error on the beat.</p><div id="roster"></div><button id="pickX" style="width:100%;background:#ffe1bf;margin-top:12px">Cancel</button></div></div>
 <style>
 #net{position:fixed;inset:0;overflow:auto;background:linear-gradient(#17687c,#e9996a 60%,#ffd3a1)}
 #net>div{max-width:560px;margin:auto;padding:22px 16px 40px}
@@ -64,34 +81,49 @@ button:disabled{opacity:.45;cursor:default}
 #code{font:800 68px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-align:center;margin:4px 0}
 #err{color:#a3261a;font-weight:600;min-height:1.4em;margin-top:8px}
 #seats{display:grid;gap:7px;margin-top:10px}
-#seats button{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:#fff;min-height:60px;padding:4px 14px 4px 6px;font-size:21px}
+#seats h3{font-size:22px;line-height:1.1;margin-top:8px;display:flex;align-items:center;gap:8px}#seats h3::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--k)}#seats button b{display:block;line-height:1.1}#seats button{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:#fff;min-height:60px;padding:4px 14px 4px 6px;font-size:21px}
 #seats button.me{background:var(--coral);color:#fff}#seats canvas{width:60px;height:46px;border-radius:8px;background:#4f8f9c}#seats small{font:500 15px Barlow,sans-serif}
 </style>
 <div id="net" hidden><div>
-<h1>Fly together</h1><p class="sub">Up to four phones, one flock. Talk in the room or on a group call.</p>
+<h1>Fly together</h1><p class="sub">Two flocks, up to four phones in each. Talk in the room or on a group call.</p>
 <section class="sheet" id="nIn"><label for="nName">Your name</label><input id="nName" maxlength="10" autocomplete="off"><button class="p" id="nMake">Create a room</button>
 <label for="nCode" style="margin-top:18px">Or join with a code</label><input id="nCode" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em"><button class="q" id="nJoin">Join the room</button><p id="err" aria-live="polite"></p></section>
 <section class="sheet" id="nRoom" hidden><p style="text-align:center">Room code</p><div id="code"></div><p id="nMsg" style="text-align:center" aria-live="polite"></p>
-<h2 style="margin-top:12px">Pick your bird</h2><p>The computer flies any bird nobody picks.</p><div id="seats"></div><div class="seg" id="nMode"></div><button class="p" id="nGo">Start the flight</button></section>
+<h2 style="margin-top:12px">Pick your spot</h2><p>Tap an open spot to move there. Tap yourself to change birds. The computer flies the rest.</p><div id="seats"></div>
+<div id="nRiv"><h2 style="margin-top:14px">Computer flock</h2><div class="seg three" id="nDiff"></div></div><h2 style="margin-top:14px">Mode</h2><div class="seg" id="nMode"></div><button class="p" id="nGo">Start the flight</button></section>
 <button class="q" id="nBack">Back</button></div></div>
 <style>
 #race{position:fixed;inset:0;background:var(--sky);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#top{position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
-#ban{flex:1;color:#fff;padding:4px 4px;min-height:54px;text-shadow:0 1px 10px #0c2f3acc,0 0 3px #0c2f3a99;transition:opacity .5s}
-#ban b{font-size:25px;line-height:1.1;display:block}#ban span{font-size:16px;line-height:1.25;display:block}#ban{display:flex;gap:12px;align-items:center}#shp[hidden]{display:none}#shp{width:92px;height:62px;border-radius:12px;background:#0c2f3a8c;flex:none}
+#top{position:absolute;left:0;right:0;top:0;padding:8px 12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:2px 10px;align-items:center;pointer-events:none;background:linear-gradient(#0c2f3ad9,#0c2f3a99 60%,#0c2f3a00) 0 0/100% 150px no-repeat}
+#strip{display:contents}#gap{color:#fff;font-size:25px;line-height:1.05;white-space:nowrap}#gap small{font:500 15px/1.25 Barlow,sans-serif;display:block}
+#lead,#track,#ban{grid-column:1/-1}#lead{width:100%;height:28px;display:block}#track{width:100%;height:36px;display:block}
+#race.tut #strip,#race.bare #strip,#race.bare #ban{display:none}#race.tut #top,#race.bare #top{background:none}#pause{grid-column:2;grid-row:1}#race.tut #ban{grid-column:1;grid-row:1}
+#ban{color:#fff;padding:4px;min-height:62px;text-shadow:0 1px 10px #0c2f3acc,0 0 3px #0c2f3a99;transition:opacity .5s;display:flex;gap:12px;align-items:center}
+#ban b{font-size:25px;line-height:1.1;display:block}#ban span{font-size:16px;line-height:1.25;display:block}#shp[hidden]{display:none}#shp{width:92px;height:62px;border-radius:12px;background:#0c2f3a8c;flex:none}
+@media (orientation:landscape) and (max-height:560px){#top{background-size:100% 74px;grid-template-columns:200px minmax(0,1fr) minmax(0,1.3fr) 46px;padding:4px 12px 8px}#lead,#track{grid-column:auto}#track{height:40px}#ban{min-height:56px}#pause{grid-column:4}#gap{font-size:22px}#race.tut #pause,#race.bare #pause{grid-column:2}#race.tut #top,#race.bare #top{grid-template-columns:minmax(0,1fr) 46px}}
 #top button{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:#0c2f3ab3;padding:0;display:grid;place-items:center}
-#prog{position:absolute;left:12px;right:12px;bottom:12px;height:8px;border-radius:4px;background:#0c2f3a80;overflow:hidden;pointer-events:none}#prog i{display:block;height:100%;background:#fff;width:0}
 #count{position:absolute;inset:0;display:grid;place-items:center;font:800 130px/1 "Barlow Condensed",sans-serif;color:#fff;pointer-events:none}
 #over{position:absolute;inset:0;background:#0c2f3acc;display:grid;align-items:safe center;justify-items:center;padding:16px;overflow:auto;touch-action:pan-y}
+.tb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end;text-align:center;margin:6px 0 4px}.tb i{display:block;border-radius:4px 4px 0 0}.tb b{display:block;font-size:20px;line-height:1.2}.tb span{font-size:14px;display:block}
+.leg{display:grid;grid-template-columns:112px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:15px;margin-top:5px}.leg u{position:relative;height:14px;border-radius:3px;background:#0c2f3a14}.leg u::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink)}.leg u i{position:absolute;top:0;bottom:0;border-radius:3px}.leg b{text-align:right;font-size:17px}
 #over .sheet{width:100%;max-width:440px;margin:0}#over h2{font-size:36px}#over h3{font-size:22px;margin-top:14px}
 #over dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0}#over dd{margin:0;font-weight:700}
 #over table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}#over th{font-weight:500;font-size:14px;line-height:1.15;text-align:right;vertical-align:bottom}#over td{border-top:1px solid var(--line);padding:6px 0 6px 6px;text-align:right;font-weight:600}#over th{padding-left:8px}#over th:first-child,#over td:first-child{text-align:left;padding-left:0}
 #over button{width:100%;margin-top:8px;background:#ffe1bf}#over button.p{background:var(--coral);color:#fff;margin-top:16px}
+#coach{position:absolute;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--pale);border-radius:18px;padding:12px 16px 14px;pointer-events:none;box-shadow:0 6px 24px #0c2f3a66;transition:background .25s}
+#coach.ok{background:#c9f5e4}#coach h2{font-size:27px;line-height:1.1;margin-top:1px}#coach p{line-height:1.35;margin-top:3px;min-height:2.7em}
+#cHead{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+#coach button{pointer-events:auto}#cSkip{background:none;font-size:18px;color:#b32a18;padding:0 14px;margin:-8px -14px -6px 0}
+#cRow{display:flex;gap:8px;align-items:center;min-height:14px;margin-top:8px}#cRow i{width:14px;height:14px;border-radius:50%;border:2px solid var(--good)}#cRow i.on{background:var(--good)}#cNext{flex:1;background:var(--coral);color:#fff;min-height:48px;font-size:21px}
+#race.tut #ban{border-radius:14px}#race.tut.look #ban{outline:3px solid #ffe066;outline-offset:2px;background:#0c2f3a8c}
+#race.tut.hush #ban{visibility:hidden}
+#over ul{margin:10px 0 0;padding-left:20px}#over li{margin-top:6px}
+@media (orientation:landscape) and (max-height:560px){#coach{left:auto;right:14px;bottom:14px;width:min(320px,38vw)}}
 </style>
 <div id="race" hidden><canvas id="cv" role="button" tabindex="0" aria-label="Tap to flap. Swipe twice up or down to change height"></canvas>
-<div id="top"><div id="ban" aria-live="polite"><canvas id="shp" aria-hidden="true"></canvas><div><b></b><span></span></div></div><button id="pause" aria-label="Pause"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M6 3v14M14 3v14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button></div>
-<div id="count"></div><div id="prog"><i></i></div><div id="over" hidden></div></div>
+<div id="top"><div id="strip"><b id="gap"></b><canvas id="lead" role="img" aria-label="Gap between the flocks"></canvas><canvas id="track" role="img" aria-label="Route with both flocks"></canvas></div><div id="ban" aria-live="polite"><canvas id="shp" aria-hidden="true"></canvas><div><b></b><span></span></div></div><button id="pause" aria-label="Pause" class="pz"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M6 3v14M14 3v14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button></div>
+<div id="count"></div><div id="coach" hidden><div id="cHead"><span id="cStep"></span><button id="cSkip">Skip tutorial</button></div><div aria-live="polite"><h2 id="cT"></h2><p id="cX"></p></div><div id="cRow"></div></div><div id="over" hidden></div></div>
 
 <script id="sim">
 /* Rules only, so this part can later run online. Everything along the route is measured in beats. */
@@ -103,14 +135,36 @@ const T0={bpm:84,warn:10,calm:12,len:8,win:1};let TU={...T0};
 const SKY=[['Storm above',['c','s','s'],'Low'],['Headwind',['w','w','w'],'Line'],['Tailwind',['f','f','f'],'Flying V'],['Storm with gaps',['t','s','t'],'Pairs'],['Warm air',['r','r','r'],'Flying V'],['Storm below',['s','s','c'],'High'],['Headwind',['w','w','w'],'Line'],['Tailwind',['f','f','f'],'Flying V'],['Storm with gaps',['t','s','t'],'Pairs']];
 const RANK=['1st','2nd','3rd','4th'];
 const hum=b=>b.you||b.net;
+// v: pace it sets in front. burn: how fast it tires in front. help: how well others rest behind it. x: expert, less room for error on the beat
+const CATS={sprint:'Sprinter',work:'Workhorse',climb:'Climber',glide:'Glider'};
+const BIRDS={
+ swift:{n:'Swift',c:'sprint',v:1.018,burn:1.3,help:.9,d:'Fastest standard bird, tires first'},
+ falcon:{n:'Falcon',c:'sprint',v:1.009,burn:1.15,help:.95,d:'A little slower, lasts longer'},
+ hummer:{n:'Hummingbird',c:'sprint',v:1.027,burn:1.35,help:.85,x:1,d:'Top speed, needs a sharp beat'},
+ goose:{n:'Goose',c:'work',v:1,burn:1,help:1.2,d:'Good shelter and decent pace'},
+ pelican:{n:'Pelican',c:'work',v:.988,burn:.9,help:1.4,d:'Best shelter, slower pace'},
+ godwit:{n:'Godwit',c:'work',v:1.012,burn:.92,help:1.2,x:1,d:'Record long-distance flier'},
+ barhead:{n:'Bar-head',c:'climb',v:1,burn:1,help:1,d:'Strongest pace through storms'},
+ crane:{n:'Crane',c:'climb',v:.99,burn:.86,help:1.05,d:'Gentler pace, more stamina'},
+ vulture:{n:'Vulture',c:'climb',v:1.012,burn:.9,help:1,x:1,d:'Flies higher than any other bird'},
+ albatross:{n:'Albatross',c:'glide',v:.997,burn:.65,help:1,d:'Hardly tires in front'},
+ stork:{n:'Stork',c:'glide',v:1.004,burn:.78,help:1.05,d:'Quicker, with a bit less stamina'},
+ frigate:{n:'Frigatebird',c:'glide',v:1.014,burn:.66,help:.95,x:1,d:'Light, sharp and hard to hold steady'}};
+const SUIT={'Storm above':'climb','Storm below':'climb','Storm with gaps':'climb','Headwind':'work','Tailwind':'sprint','Warm air':'glide'}; // who should be in front
+const SK={mate:{hit:.92,err:0,v:1},easy:{hit:.72,err:.35,v:.97},medium:{hit:.86,err:.1,v:.998},hard:{hit:.95,err:0,v:1.004}},MET=15,SURGE={hit:1.15,miss:3,secs:9,boost:1.12};
+const tail=G=>G.p-(3*GAP-Math.min(0,...G.b.map(b=>b.off+2.4)))*U;   // the last bird decides the race
+const suited=(G,b)=>{const e=G.course.find(e=>G.p>=e.a-.5&&G.p<e.b);return !!e&&SUIT[e.n]===b.k.c};
+function beat(G,b,ok){ // every bird's flap feeds one meter; a miss dents it, never empties it
+ b.taps++;if(ok)b.on++;else b.slip=1;if(G.remote)return;G.meter+=G.surge?(ok?.45:-2):ok?SURGE.hit:-SURGE.miss;G.meter=clamp(G.meter,0,100);
+ if(!G.surge&&G.meter>=100){G.surge=1;G.surges++;G.ev.push({t:'surge'})}}
 function seeded(n){return()=>{n|=0;n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function makeGame(tu,rand=Math.random,opt={}){ // opt: me (your bird), people (names by bird, null for the computer), seed (same sky on every phone), order (starting place of each bird), remote
- const cr=opt.seed!=null?seeded(opt.seed):rand,my=opt.me??1,people=opt.people||[null,null,null,null],X0=opt.order||[1,0,2,3];
+ const cr=opt.seed!=null?seeded(opt.seed):rand,my=opt.me??1,people=opt.people||[null,null,null,null],X0=opt.order||[0,1,2,3];
  TU={...T0,...tu};let at=TU.calm;const course=SKY.map(([n,z,want],i)=>{const ln=Math.max(4,TU.len+VAR[i]),e={n,z,want,fit:0,span:0,a:at,b:at+ln,i,in:z.map(()=>cr()*1.6),out:z.map(()=>cr()*2.2-1.1),you:null,one:false,storm:0,plan:0};at+=ln+Math.max(TU.warn+1,TU.calm+PAUSE[i]);return e});
- const ids=['goose','swift','barhead','albatross'],nm=['Goose','Swift','Bar-head','Albatross'];
- return {rand,p:0,ph:0,t:0,v:1,course,total:course[course.length-1].b+8,boost:0,ev:[],together:0,bumps:0,done:false,me:my,remote:!!opt.remote,ordT:0,
+ const ids=opt.line||['goose','swift','barhead','albatross'],nm=ids.map(i=>BIRDS[i].n);
+ return {rand,p:0,ph:0,t:0,v:1,course,total:course[course.length-1].b+8,boost:0,ev:[],together:0,bumps:0,done:false,me:my,remote:!!opt.remote,ordT:0,sk:opt.skill||SK.mate,meter:0,surge:0,surges:0,changes:0,
   ord:[0,1,2,3].sort((a,b)=>X0[a]-X0[b]),   // who is 1st, 2nd, 3rd, 4th. Only a swipe changes it, or a computer bird giving up the front
-  b:ids.map((id,i)=>({id,i,n:i===my?'You':people[i]||nm[i],who:people[i],you:i===my,net:!!people[i]&&i!==my,person:!!people[i]||i===my,lane:1,y:1,sl:-X0[i]*GAP,off:0,x:-X0[i]*GAP,st:85,rh:.8,q:[],sig:null,sigT:0,gr:[0,0,0,0],rest:0,lead:0,storm:0,low:85,wob:0}))};
+  b:ids.map((id,i)=>({id,k:BIRDS[id],on:0,taps:0,i,n:i===my?'You':people[i]||nm[i],who:people[i],you:i===my,net:!!people[i]&&i!==my,person:!!people[i]||i===my,lane:1,y:1,sl:-X0[i]*GAP,off:0,x:-X0[i]*GAP,st:85,rh:.8,q:[],sig:null,sigT:0,gr:[0,0,0,0],rest:0,lead:0,storm:0,low:85,wob:0}))};
 }
 const posOf=(G,b)=>G.p+b.x*U;
 const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -148,8 +202,8 @@ function place(G,i,d){ // one swipe, one place, except the leader, who goes to t
  const o=G.b[G.ord[t]];[G.ord[r],G.ord[t]]=[G.ord[t],G.ord[r]];G.ordT=G.t;G.b[i].off*=.5;o.off*=.5;if(!G.remote)G.b[i].st=Math.max(0,G.b[i].st-(d>0?2:0));return {with:o,led:false}}
 function bump(G,b,o){b.off=.3;b.st=Math.max(0,b.st-4);o.st=Math.max(0,o.st-4);b.wob=o.wob=1;G.bumps++;G.ev.push({t:'bump',o})}
 function flap(G,lag=0){ // every touch is a flap, whether or not it turns into a swipe
- const b=G.b[G.me],ph=G.ph+lag*TU.bpm/60,k=Math.round(ph),e=ph-k,a=Math.abs(e),g=a<.12*TU.win?0:a<.25*TU.win?1:e<0?2:3,again=b.tk===k;b.tk=k;
- b.gr[g]++;b.rh+=((g<2&&!again?1:.1)-b.rh)*.16;b.off+=1;
+ const b=G.b[G.me],W=TU.win*(b.k.x?.7:1),ph=G.ph+lag*TU.bpm/60,k=Math.round(ph),e=ph-k,a=Math.abs(e),g=a<.12*W?0:a<.25*W?1:e<0?2:3,again=b.tk===k;b.tk=k;
+ b.gr[g]++;beat(G,b,g<2&&!again);b.rh+=((g<2&&!again?1:.1)-b.rh)*.16;b.off+=1;
  if(g<2&&!again){if(Math.abs(b.off)<6)b.off-=(b.off-.5)*(g?.2:.32);if(!g)b.st=Math.min(100,b.st+.3)}
  const o=ahead(G,b);if(o&&b.off>2.5&&G.t-G.ordT>1.5)bump(G,b,o);b.off=Math.min(b.off,o?2.6:1.7);b.lastG=g;return g;
 }
@@ -161,24 +215,27 @@ function swipe(G,d){ // up or down: the first one signals, the second one moves
  b.sig=d;b.sigT=G.ph;b.sigG=g;sign(G,b,d);return {signal:d};
 }
 function step(G,dt){
- const bps=TU.bpm/60,was=Math.floor(G.ph),R=G.remote,me=G.b[G.me];G.t+=dt;G.ph+=dt*bps;if(Math.floor(G.ph)>was)G.ev.push({t:'beat'});G.boost-=dt;
- const due=Math.floor(G.ph-.45);if(me.tk===undefined)me.tk=due;else if(due>me.tk){me.tk=due;me.rh+=(0-me.rh)*.16}   // missed beats
- me.off-=dt*bps;me.off=Math.max(me.off,-12);if(me.sig&&G.ph-me.sigT>2.3)me.sig=null;
+ const bps=TU.bpm/60,was=Math.floor(G.ph),R=G.remote,me=G.b[G.me];G.t+=dt;G.ph+=dt*bps;if(Math.floor(G.ph)>was){G.ev.push({t:'beat'});if(!R)G.b.forEach(b=>{if(hum(b))return;const ok=G.rand()<G.sk.hit;b.rh+=((ok?1:0)-b.rh)*.16;beat(G,b,ok)})}
+ if(G.surge){G.meter-=dt*100/SURGE.secs;if(G.meter<=0&&!R){G.meter=0;G.surge=0}}
+G.boost-=dt;
+ if(me){const due=Math.floor(G.ph-.45);if(me.tk===undefined)me.tk=due;else if(due>me.tk){me.tk=due;me.rh+=(0-me.rh)*.16;beat(G,me,false)}   // missed beats
+  me.off-=dt*bps;me.off=Math.max(me.off,-12);if(me.sig&&G.ph-me.sigT>2.3)me.sig=null}
  const e=nextSky(G),to=e?e.a-G.p:99;
- if(!R&&!hum(leader(G))){ // a computer bird in front gives it up when it tires, and 2nd takes over
-  const L=leader(G),n=G.b[G.ord[1]];if(L.st<45&&n.st>L.st+10&&G.t-G.ordT>4&&(to>4||to<-1)){G.ord.push(G.ord.shift());G.ordT=G.t}}
- if(!R&&G.t-G.ordT>5)for(const r of[1,2]){const a=G.b[G.ord[r]],c=G.b[G.ord[r+1]];if(!hum(a)&&!hum(c)&&c.st>a.st+25){[G.ord[r],G.ord[r+1]]=[c.i,a.i];G.ordT=G.t;break}} // computer birds only trade places with each other
- if(G.ord[0]!==G.was){if(G.was!==undefined)G.ev.push({t:'lead',b:leader(G),from:G.b[G.was]});G.was=G.ord[0]}
- if(e&&!e.seen&&to<=TU.warn){e.seen=1;G.ev.push({t:'see',e})}
+ const want=e&&to<TU.warn+2&&to>-1?SUIT[e.n]:null;
+ if(!R&&!hum(leader(G))){ // a computer bird in front gives it up when it tires, or when 2nd is better in what's coming
+  const L=leader(G),n=G.b[G.ord[1]],tired=L.st<45&&n.st>L.st+10,better=want&&n.k.c===want&&L.k.c!==want&&n.st>50&&to>2.5;if((tired||better)&&G.t-G.ordT>4&&(to>2.5||to<-1)){G.ord.push(G.ord.shift());G.ordT=G.t}}
+ if(!R&&G.t-G.ordT>5)for(const r of[1,2]){const a=G.b[G.ord[r]],c=G.b[G.ord[r+1]],w=b=>b.st+(want&&b.k.c===want?30:0);if(!hum(a)&&!hum(c)&&w(c)>w(a)+25){[G.ord[r],G.ord[r+1]]=[c.i,a.i];G.ordT=G.t;break}} // computer birds only trade places with each other
+ if(G.ord[0]!==G.was){if(G.was!==undefined){G.changes++;G.ev.push({t:'lead',b:leader(G),from:G.b[G.was]})};G.was=G.ord[0]}
+ if(e&&!e.seen&&to<=TU.warn){e.seen=1;e.slow=!R&&G.rand()<G.sk.err;G.ev.push({t:'see',e})}
  if(!R){
   if(e&&e.seen&&!e.plan){const L=leader(G);
-   if(!hum(L)&&to<=Math.max(3.6,TU.warn*.74)){e.plan=1;e.by=L.i;send(G,form(G,e),Math.round(G.ph),true)}
+   if(!hum(L)&&to<=(e.slow?-1.5:Math.max(3.6,TU.warn*.74))){e.plan=1;e.by=L.i;send(G,form(G,e),Math.round(G.ph),true)}
    else if(hum(L)&&to<=2.2){e.plan=1;e.by=L.i;send(G,form(G,e,held(G)),Math.ceil(G.ph))}}
   else if(e&&e.plan&&to<6&&G.p<e.b-2.5&&!G.b.some(b=>hum(b)&&b.sig)&&G.ph-(G.sent||0)>2.6&&G.b.every(b=>!b.q.length)){const now=score(G.b.map(b=>b.lane),e,G.ord[0]),L=form(G,e,held(G));if(score(L,e,G.ord[0])>now+1.5)send(G,L,Math.round(G.ph))}
   if(e&&!e.arr&&G.p>e.a+1.2){e.arr=1;if(fits(G,e)){e.one=true;G.together++;G.boost=3;G.b.forEach(b=>b.st=Math.min(100,b.st+4));G.ev.push({t:'one',e})}}
   if(e&&G.p>e.a+.8&&G.p<e.b){e.span+=dt;if(fits(G,e))e.fit+=dt;const k=shapeOf(G);(e.sh=e.sh||{})[k]=(e.sh[k]||0)+dt}
   for(const c of G.course)if(!c.over&&G.p>c.b+1){c.over=1;const n=[0,0,0];G.b.forEach(b=>n[b.lane]+=b===leader(G)?1.6:1);const l=n.indexOf(Math.max(...n)),nx=nextSky(G);if(!nx||!nx.plan)send(G,[l,l,l,l],Math.ceil(G.ph)+1)}
-  G.b.forEach(b=>{if(hum(b))return;if(b.q.length&&G.ph>=b.q[0].at){const m=b.q.shift();moveLane(G,b,m.d,true);if(b.q.length){b.sig=b.q[0].d;b.sigT=G.ph}else b.sig=null}b.rh+=(.9-b.rh)*dt*.3;b.off*=1-dt});
+  G.b.forEach(b=>{if(hum(b))return;if(b.q.length&&G.ph>=b.q[0].at){const m=b.q.shift();moveLane(G,b,m.d,true);if(b.q.length){b.sig=b.q[0].d;b.sigT=G.ph}else b.sig=null}b.off*=1-dt});
  }
  const vee=slots(G);
  G.b.forEach(b=>{if(!b.you&&b.tx!==undefined&&(R||b.net))b.off+=(b.tx-b.off)*Math.min(1,dt*6);b.sl+=clamp((b.slot-b.sl)*2.4,-5,5)*dt;b.x=b.sl+b.off;b.A=air(G,posOf(G,b),b.y)});
@@ -189,34 +246,36 @@ function step(G,dt){
   if(A.t>.4){let k=0;for(const i of G.ord){if(G.b[i].lane===b.lane)k++;if(i===b.i)break}if(k>2)hit=Math.max(hit,A.t*.9)}
   const bad=hit>.45,z=zoneAt(G,b);b.air=(b.air||0)+(hit-(b.air||0))*Math.min(1,dt*3);b.wind=A.w;b.bad=bad;b.resting=!!rest;let d;
   hurt+=hit;if(bad){b.storm+=dt;if(b.you&&z.e)z.e.storm+=dt}if(b.you)b.off-=dt*.5*hit;
-  const work=-2.1-2.4*A.w,ease=2.4-1.5*A.w;d=work+(ease-work)*rest;if(rest){if(!bad)b.rest+=dt}else{alone++}if(b===leader(G))b.lead+=dt;
+  const work=-2.1-2.4*A.w,ease=2.4-1.5*A.w;if(b===leader(G))d=work*b.k.burn*(suited(G,b)?.75:1);else d=work+(ease*(o||leader(G)).k.help-work)*rest;if(rest){if(!bad)b.rest+=dt}else{alone++}if(b===leader(G))b.lead+=dt;
   tailw+=A.f/4;head+=A.w/4;if(A.r>.05)d=d*(1-A.r)+A.r*(vee?4.6:[0,3,2,1.2,.6][cnt[b.lane]]);
   d+=(-8-d)*hit;b.d=d;b.st=clamp(b.st+d*dt,0,100);b.low=Math.min(b.low,b.st);if(b.st<=0)spent++});
  const rhythm=G.b.reduce((s,b)=>s+b.rh*(hum(b)?2:1),0)/(4+G.b.filter(hum).length),h=cnt.filter(Boolean).length;
- const v=(.8+.25*rhythm)*(1-.07*hurt-.05*spent)*(G.boost>0?1.2:1)*(1+tailw*(vee?.34:h>1?.1:.03))*(1-head*(.04+.055*alone))*(1-.25*sm((14-leader(G).st)/14));   // a worn-out leader slows everyone
+ let v=(.8+.25*rhythm)*(1-.07*hurt-.05*spent)*(G.boost>0?1.2:1)*(1+tailw*(vee?.34:h>1?.1:.03))*(1-head*(.04+.055*alone))*(1-.25*sm((14-leader(G).st)/14));   // a worn-out leader slows everyone
+ {const L=leader(G);v*=G.sk.v*L.k.v*(suited(G,L)?1.05:1)*(G.surge?SURGE.boost:1)}
  G.v+=(v-G.v)*Math.min(1,dt*2);G.p+=dt*bps*G.v;
- if(!R&&!G.done&&G.p+Math.min(...G.b.map(b=>b.x))*U>=G.total)G.done=true;
+ if(!R&&!G.done&&tail(G)>=G.total)G.done=true;
 }
 /* ---- what phones tell each other ---- */
 const r2=x=>Math.round(x*100)/100,num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
 const goodOrder=o=>Array.isArray(o)&&o.length===4&&[0,1,2,3].every(i=>o.includes(i));
-const snap=G=>[r2(G.t),r2(G.ph),r2(G.p),r2(G.v),r2(G.boost),G.ord,0,G.together,G.b.map(b=>[b.lane,r2(b.off),Math.round(b.st),b.sig||0,0,r2(b.rh)])];
+const snap=G=>[r2(G.t),r2(G.ph),r2(G.p),r2(G.v),r2(G.boost),G.ord,[Math.round(G.meter),G.surge,G.surges],G.together,G.b.map(b=>[b.lane,r2(b.off),Math.round(b.st),b.sig||0,0,r2(b.rh)])];
 function applySnap(G,S,late){ // a guest's flight is steered gently toward the host's
  const bps=TU.bpm/60;if(!Array.isArray(S)||!Array.isArray(S[8])||S[8].length!==4)return;
  const v=num(S[3],0,3,1),dp=num(S[1],0,9999,G.ph)+late*bps-G.ph,dq=num(S[2],0,9999,G.p)+late*bps*v-G.p;G.ph+=Math.abs(dp)>1?dp:dp*.15;G.p+=Math.abs(dq)>3?dq:dq*.25;G.v=v;G.boost=num(S[4],-9e9,9,0);
- if(goodOrder(S[5])&&!(G.mine>G.t))G.ord=S[5].slice();const tg=num(S[7],0,99,0)|0;if(tg>G.together){G.together=tg;G.ev.push({t:'one',e:nextSky(G)||G.course[0]})}
+ if(goodOrder(S[5])&&!(G.mine>G.t))G.ord=S[5].slice();if(Array.isArray(S[6])){G.meter=num(S[6][0],0,100,0);G.surge=S[6][1]?1:0;const k=num(S[6][2],0,99,0)|0;if(k>G.surges){G.surges=k;G.ev.push({t:'surge'})}}const tg=num(S[7],0,99,0)|0;if(tg>G.together){G.together=tg;G.ev.push({t:'one',e:nextSky(G)||G.course[0]})}
  S[8].forEach((q,i)=>{const b=G.b[i];b.st+=(num(q[2],0,100,b.st)-b.st)*.5;if(b.you)return;b.lane=num(q[0],0,2,1)|0;b.tx=num(q[1],-14,4,0);const g=num(q[3],-1,1,0)|0;if(g&&!b.sig)b.sigT=G.ph;b.sig=g||null;b.rh=num(q[5],0,1,.8)})}
-const report=(G,C)=>{const b=G.b[G.me];return [b.lane,r2(b.off),r2(b.rh),b.sig||0,r2(C.cost),G.bumps]};
+const report=(G,C)=>{const b=G.b[G.me];return [b.lane,r2(b.off),r2(b.rh),b.sig||0,r2(C.cost),G.bumps,b.on,b.taps]};
 function applyReport(G,i,q,M){ // the host takes each person's own flying as true, and works out stamina itself
  const b=G.b[i];if(!b||b.you||!Array.isArray(q))return;b.net=true;b.lane=num(q[0],0,2,b.lane)|0;b.q=[];b.tx=num(q[1],-14,4,0);b.rh=num(q[2],0,1,.5);
  const g=num(q[3],-1,1,0)|0;if(g&&!b.sig){b.sigT=G.ph;sign(G,b,g)}b.sig=g||null;const c=num(q[4],-9e5,9e5,0);b.st=clamp(b.st+clamp(c-(M.cost||0),-40,10),0,100);M.cost=c;
+ {const on=num(q[6],0,9999,0),n=num(q[7],0,9999,0),h=clamp(on-(M.on||0),0,6),m=clamp(n-(M.n||0)-(on-(M.on||0)),0,6);for(let j=0;j<h;j++)beat(G,b,true);for(let j=0;j<m;j++)beat(G,b,false);M.on=on;M.n=n}
  const k=num(q[5],0,999,0);if(k>(M.bumps||0)){const o=ahead(G,b);if(o){o.st=Math.max(0,o.st-4);o.wob=1}G.bumps+=k-(M.bumps||0);M.bumps=k}}
-const outcome=G=>[r2(G.t),G.together,G.course.map(e=>[e.by??0,r2(e.fit),r2(e.span),e.sh||{}]),G.b.map(b=>[r2(b.lead),r2(b.rest),Math.round(b.low),r2(b.storm)])];
-function applyOutcome(G,O){if(!Array.isArray(O))return;G.t=num(O[0],0,9999,G.t);G.together=num(O[1],0,99,0);(O[2]||[]).forEach((q,i)=>{const e=G.course[i];if(!e)return;e.by=num(q[0],0,3,0)|0;e.fit=num(q[1],0,999,0);e.span=num(q[2],0,999,1);e.sh={};for(const k of['Line','Pairs','Flying V','Loose'])if(q[3]&&Number.isFinite(q[3][k]))e.sh[k]=q[3][k]});(O[3]||[]).forEach((q,i)=>{const b=G.b[i];if(!b)return;b.lead=num(q[0],0,999,0);b.rest=num(q[1],0,999,0);b.low=num(q[2],0,100,0);b.storm=num(q[3],0,999,0)});G.done=true}
+const outcome=G=>[r2(G.t),G.together,G.course.map(e=>[e.by??0,r2(e.fit),r2(e.span),e.sh||{}]),G.b.map(b=>[r2(b.lead),r2(b.rest),Math.round(b.low),r2(b.storm),b.on,b.taps]),r2(G.p),G.surges,G.changes,G.bumps];
+function applyOutcome(G,O){if(!Array.isArray(O))return;G.t=num(O[0],0,9999,G.t);G.together=num(O[1],0,99,0);(O[2]||[]).forEach((q,i)=>{const e=G.course[i];if(!e)return;e.by=num(q[0],0,3,0)|0;e.fit=num(q[1],0,999,0);e.span=num(q[2],0,999,1);e.sh={};for(const k of['Line','Pairs','Flying V','Loose'])if(q[3]&&Number.isFinite(q[3][k]))e.sh[k]=q[3][k]});(O[3]||[]).forEach((q,i)=>{const b=G.b[i];if(!b)return;b.lead=num(q[0],0,999,0);b.rest=num(q[1],0,999,0);b.low=num(q[2],0,100,0);b.storm=num(q[3],0,999,0);b.on=num(q[4],0,9999,0);b.taps=num(q[5],0,9999,0)});G.p=num(O[4],0,9999,G.p);G.surges=num(O[5],0,99,0);G.changes=num(O[6],0,99,0);G.bumps=num(O[7],0,999,0);G.done=true}
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),BIRDS={goose:{c:''},swift:{c:''},barhead:{c:''},albatross:{c:'glide'}};
+const $=i=>document.getElementById(i);
 const LOOK={ // body colour, shade, wing, wing tip, beak, neck length, body size, wing length, legs
  swift:['#4a4048','#2f2830','#5b4f59','#231d24','#201a20',0,.72,1.25,0],
  falcon:['#e9dcc5','#b99f83','#596a7d','#26313d','#f0b429',.05,.9,1.05,0],
@@ -263,7 +322,7 @@ const fit=cv=>{const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.cli
 
 
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let S={tu:{...T0},snd:true,best:0,mode:'normal',name:''};try{const o=JSON.parse(localStorage.getItem('flock-heights-2')||'null');if(o)S={...S,...o,tu:{...T0,...o.tu}}}catch(e){}
+let S={tu:{...T0},snd:true,mode:'normal',name:'',line:['goose','swift','barhead','albatross'],you:1,diff:'easy',bird:''};try{const o=JSON.parse(localStorage.getItem('flock-heights-2')||'null');if(o)S={...S,...o,tu:{...T0,...o.tu}};if(!(Array.isArray(S.line)&&S.line.length===4&&S.line.every(i=>BIRDS[i])))S.line=['goose','swift','barhead','albatross'];if(!BIRDS[S.bird])S.bird=''}catch(e){}
 const save=()=>{try{localStorage.setItem('flock-heights-2',JSON.stringify(S))}catch(e){}};
 const TT=[['warn','How early the leader sees it',4,16,1,v=>v+' beats'],['calm','Calm in between',4,24,1,v=>v+' beats'],['len','How long each one lasts',4,16,1,v=>v+' beats'],['bpm','Speed of the beat',60,120,2,v=>v+' a minute'],['win','Room for error on the beat',.6,1.8,.1,v=>Math.round(v*100)+'%']];
 const tunes=()=>{$('tunes').innerHTML=TT.map(([k,n,a,b,s,f])=>`<div class="tune"><label for="t-${k}">${n}</label><output id="o-${k}">${f(S.tu[k])}</output><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}" value="${S.tu[k]}"></div>`).join('')};
@@ -300,21 +359,31 @@ function drift(c,w,h,qAt,yAt,now){ // tailwind runs with you, warm air rises
  for(let i=0;i<30;i++){const L=70+(i%4)*26,x=((i*173+(still?0:now*(300+(i%5)*50)))%(w+260))-130,y=h*((i*41.3)%100)/100+Math.sin(now*.8+i)*10,a=air(G,qAt(x+L/2),yAt(y),AO),o=a.f*see(x+L/2)*.75;if(o<.04)continue;const g=c.createLinearGradient(x,0,x+L,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,`rgba(255,255,255,${o})`);c.strokeStyle=g;c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+L*.5,y-6,x+L,y);c.stroke()}
  for(let i=0;i<46;i++){const x=(((i*97.3-G.p*30)%(w+40))+w+40)%(w+40)-20+Math.sin(now+i)*7,y=h-(((i*53+(still?0:now*(46+(i%5)*12)))%(h+30))),a=air(G,qAt(x),yAt(y),AO),o=a.r*see(x)*.85;if(o<.04)continue;c.fillStyle=`rgba(255,240,196,${o})`;c.beginPath();c.arc(x,y,1.6+(i%3)*.8,0,7);c.fill()}
 }
-function hero(t){if($('lobby').hidden)return;const [c,w,h]=fit($('hero')),n=t/1000,s=Math.min(24,w/17);{const g=c.createRadialGradient(w*.98,h*.42,4,w*.98,h*.42,w*.3);g.addColorStop(0,'#3a4662e6');g.addColorStop(.5,'#4b577499');g.addColorStop(1,'#4b577400');c.fillStyle=g;c.fillRect(w*.6,0,w*.4,h)}['goose','swift','barhead','albatross'].forEach((id,i)=>bird(c,w*.62-i*w*.17,h*.5,s,id,still?.1:n*1.1-i*.1));if(!still)requestAnimationFrame(hero)}
+function hero(t){if($('lobby').hidden)return;const [c,w,h]=fit($('hero')),n=t/1000,s=Math.min(24,w/17);{const g=c.createRadialGradient(w*.98,h*.42,4,w*.98,h*.42,w*.3);g.addColorStop(0,'#3a4662e6');g.addColorStop(.5,'#4b577499');g.addColorStop(1,'#4b577400');c.fillStyle=g;c.fillRect(w*.6,0,w*.4,h)}S.line.forEach((id,i)=>bird(c,w*.62-i*w*.17,h*.5,s,id,still?.1:n*1.1-i*.1));if(!still)requestAnimationFrame(hero)}
 /* ---------- run ---------- */
 let G,run=0,last=0,cd=0,cs=-1,paused=false,flash=null,bub=null,msg=null,bk='';
 const C={c:'#a9dcdc',s:'#b9c4d2',w:'#e2b98f',t:'#d6c4ea'};
-let NG=null,C2={cost:0},OB={};   // NG: this flight's online side. C: what my own flying has cost. OB: what each person last reported
-function begin(go){NG=go||null;hard=(go?go.mode:S.mode)==='hard';C2={cost:0};OB={};G=go?makeGame(go.tu,Math.random,{me:go.me,people:go.people,seed:go.seed,order:go.order,remote:!go.host}):makeGame(S.tu);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){AC=null}
- $('lobby').hidden=true;$('race').hidden=false;$('over').hidden=true;view=1;amb=flashT=0;$('shp').hidden=true;$('ban').style.opacity=0;cd=3;cs=-1;paused=false;flash=bub=msg=null;bk='';last=performance.now();cancelAnimationFrame(run);run=requestAnimationFrame(frame)}
+let NG=null,C2={cost:0},OB={},R=null,FL=[],gains=[],lastGap=0,laneG=0,trend=0,crossed=0;   // R: the other flock. NG: this flight's online side
+const pick1=a=>a[Math.random()*a.length|0],rival=()=>{const f=c=>pick1(Object.keys(BIRDS).filter(i=>BIRDS[i].c===c&&(S.diff==='hard'||!BIRDS[i].x)));return [f('work'),f('sprint'),f('climb'),f('glide')]};
+const gapNow=()=>R?(tail(G)-tail(R))*MET:0;
+function begin(go){noTut();NG=go||null;hard=(go?go.mode:S.mode)==='hard';C2={cost:0};OB={};
+ const seat=go?go.seat:S.you,mf=seat>>2,ppl=go?go.people:Array(8).fill(null),bd=go?go.bird:[...S.line,...rival()],seed=go?go.seed:Math.random()*1e9|0,tu=go?go.tu:S.tu,df=go?go.diff:S.diff;
+ FL=[0,1].map(f=>makeGame(tu,Math.random,{me:f===mf?seat&3:-1,people:ppl.slice(f*4,f*4+4),line:bd.slice(f*4,f*4+4),seed,remote:!!go&&!go.host,skill:f===mf||ppl.slice(f*4,f*4+4).some(Boolean)?SK.mate:SK[df]||SK.medium}));G=FL[mf];R=FL[1-mf];
+ gains=G.course.map(()=>0);lastGap=laneG=trend=crossed=0;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){AC=null}
+ $('race').classList.toggle('bare',hard);$('lobby').hidden=true;$('race').hidden=false;$('over').hidden=true;view=1;amb=flashT=0;$('shp').hidden=true;$('ban').style.opacity=0;cd=3;cs=-1;paused=false;flash=bub=msg=null;bk='';last=performance.now();cancelAnimationFrame(run);run=requestAnimationFrame(frame)}
 function frame(t){run=requestAnimationFrame(frame);if(NG&&netFrame(t))return;const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(paused||G.done&&!$('over').hidden)return;
- if(cd>0){cd-=dt;const n=Math.ceil(cd);if(n!==cs){cs=n;$('count').textContent=n>0?n:'';snd(n>0?440:880,.15,.15)}draw(0);banner();return}
- for(let r=dt;r>1e-6;r-=.02)step(G,Math.min(.02,r));events();banner();draw(dt);$('prog').firstChild.style.width=clamp(G.p/G.total*100,0,100)+'%';if(G.done)finish()}
+ if(cd>0){cd-=dt;const n=Math.ceil(cd);if(n!==cs){cs=n;$('count').textContent=n>0?n:'';snd(n>0?440:880,.15,.15)}draw(0);strip(0);banner();return}
+ for(let q=dt;q>1e-6;q-=.02){const h=Math.min(.02,q);step(G,h);if(R)step(R,h)}
+ if(T)coach(dt);if(R){const g=gapNow(),i=G.course.findIndex(e=>G.p<e.b+2);gains[i<0?G.course.length-1:i]+=g-lastGap;lastGap=g;R.ev.splice(0).forEach(e=>{if(e.t==='surge')say('Rivals are surging',1)});if(!crossed&&G.p>=G.total){crossed=1;say('Get everyone across!')}}
+ events();banner();draw(dt);strip(dt);
+ if(!NG||NG.host){if(G.done||R&&R.done){const w=G.done&&R?.done?gapNow()>=0:G.done;G.done=true;if(NG){const mf=FL.indexOf(G);NG.end([outcome(FL[0]),outcome(FL[1])],w?mf:1-mf)}finish(w)}}
+ else if(NG.win!==undefined)finish(NG.win===FL.indexOf(G))}
 const say=(t,g=0)=>{if(!hard)msg={t,g,a:1}};
 function events(){for(const e of G.ev.splice(0)){
  if(e.t==='beat')snd(170,.09,.24,'triangle',70);
  if(e.t==='see')snd(300,.35,.16,'sine',200);
  if(e.t==='lead'){if(!e.from.you)say(e.b.you?`${e.from.n} dropped back. You lead`:`${e.b.n} leads`);snd(e.b.you?660:520,.22,.18,'sine',880)}
+ if(e.t==='surge'){say('Flock surge! Keep the beat');[523,659,784,1047].forEach((f,n)=>setTimeout(()=>snd(f,.25,.16,'triangle'),n*70))}
  if(e.t==='bump'){say(`Bumped ${e.o.n}`,1);snd(110,.2,.3,'square',60)}
  if(e.t==='one'){say(e.e.want==='Line'?'Tight line!':e.e.want==='Flying V'?'Flying V!':e.e.want==='Pairs'?'Through the gaps!':'Clear air!');[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.22,.16,'triangle'),i*70))}}}
 const SAY={Line:'Line up',Pairs:'Pairs: two high, two low','Flying V':'Flying V',Low:'Everyone low',High:'Everyone high'},SL={Line:[1,1,1,1],Pairs:[2,2,0,0],'Flying V':[1,1,2,0],Low:[0,0,0,0],High:[2,2,2,2]};
@@ -323,8 +392,33 @@ function shape(q,k){const [c,w,h]=fit(q),L=SL[k],n={},u=h/84;c.strokeStyle='#fff
 let hard=false;
 function banner(){ // only the leader is told anything, and never what to do
  const e=nextSky(G),to=e?e.a-G.p:99,el=$('ban'),b=el.children[1],L=leader(G).you,on=cd<=0&&L&&e&&to<=TU.warn&&G.p<e.a+2,tired=cd<=0&&L&&G.b[G.me].st<35,k=hard?'':on?'e'+e.i:cd>0?'s':tired?'t':'';
- if(k===bk)return;bk=k;el.style.opacity=0;if(!k)return;setTimeout(()=>{if(bk!==k)return;$('shp').hidden=!on;if(on)shape($('shp'),e.want);b.children[0].textContent=tired&&!on?'You\'re tiring':on?SAY[e.want]:leader(G).you?'You lead first':`${leader(G).n} leads first`;b.children[1].textContent=tired&&!on?'Swipe left to drop back':on?`${e.n} ahead${e.want==='Flying V'?'. You take the middle':''}`:leader(G).you?(NG?'You see what\'s coming. Call it out!':'Your flock reads your first move'):(NG?'Listen for the call':'Watch where they go');el.style.opacity=1},150)}
-function draw(dt){const [c,w,h]=fit($('cv')),now=performance.now()/1000,wide=w>h,top=wide?92:100,H=h-top-(wide?34:120),lh=H/3,Y=l=>top+lh*(2.5-l),me=G.b[G.me],Ld=leader(G).you;
+ if(k===bk)return;bk=k;el.style.opacity=0;if(!k)return;setTimeout(()=>{if(bk!==k)return;$('shp').hidden=!on;if(on)shape($('shp'),e.want);b.children[0].textContent=tired&&!on?'You\'re tiring':on?SAY[e.want]:leader(G).you?'You lead first':`${leader(G).n} leads first`;b.children[1].textContent=tired&&!on?'Swipe left to drop back':on?`${e.n} ahead. ${SUIT[e.n]===leader(G).k.c?'You\'re the right bird to lead it':`${CATS[SUIT[e.n]]}s lead it best`}`:leader(G).you?(NG?'You see what\'s coming. Call it out!':'Your flock reads your first move'):(NG?'Listen for the call':'Watch where they go');el.style.opacity=1},150)}
+const YOU='#ff6a54',RIV='#b48be0',LC={'Storm above':'#7d8bab','Storm below':'#7d8bab','Storm with gaps':'#9a8fc0','Headwind':'#e2b98f','Tailwind':'#a9e0d4','Warm air':'#ffe08a'};
+function others(c,w,h,s,X,top,lh,wide,now,dt){ // the other flock flies the same sky, further away
+ const z=s*.52,x0=X(R.p),L=R.ord[0];
+ for(const b of R.b){b.px=(b.px??b.x)+(b.x-(b.px??b.x))*Math.min(1,dt*6);const x=x0+b.px*z*1.25,y=top+lh*(1+(1-b.y)*.2)+(still?0:Math.sin(now*1.1+b.i*1.9)*2);if(x<-40||x>w+40)continue;
+  if(R.surge||R.boost>0){c.strokeStyle='#ffffff90';c.lineWidth=2;for(const n of[-.5,.4]){c.beginPath();c.moveTo(x-z*1.6,y+n*z);c.lineTo(x-z*(2.6+(still?0:(now*3+n)%1)),y+n*z);c.stroke()}}
+  bird(c,x,y,z,b.id,R.ph+b.i*.12,.8)}
+ if(hard)return;const g=Math.round(Math.abs(gapNow())),off=x0>w+10?1:x0<-10?-1:0,t=off>0?`Rivals ${g} m ahead`:off<0?`Rivals ${g} m back`:'Rivals';c.font='600 15px Barlow,sans-serif';c.textAlign='center';const tw=c.measureText(t).width+(off?34:16),lx=x0+R.b[L].px*z*1.25,x=off?clamp(x0,tw/2+8,w-tw/2-8):clamp(lx+z*2+tw/2,tw/2+8,w-tw/2-8),y=top+lh*(off?1:1+(1-R.b[L].y)*.2)+6;
+ c.fillStyle='#4c3170d9';c.beginPath();c.roundRect(x-tw/2,y-16,tw,22,7);c.fill();c.fillStyle='#fff';c.fillText(t,x-(off?off*7:0),y);if(off){const ax=x+off*(tw/2-9);c.beginPath();c.moveTo(ax+off*4,y-5);c.lineTo(ax-off*4,y-10);c.lineTo(ax-off*4,y);c.fill()}}
+function surgeLine(c,s,now,dt){ // clear, then pale yellow, pale blue when nearly full, glowing white in a surge
+ G.fill=(G.fill||0)+(G.meter-(G.fill||0))*Math.min(1,dt*7);G.glow=(G.glow||0)+((G.surge?1:0)-(G.glow||0))*Math.min(1,dt*4);if(hard&&G.glow<.05)return;
+ const P=[...G.ord].reverse().map(i=>[G.b[i].sx,G.b[i].sy]),f=G.fill,mix=(a,b,t)=>a.map((v,n)=>v+(b[n]-v)*t),W=[255,255,255,.55],Y=[255,240,160,.95],Z=[170,226,255,1],C=f<30?W:f<45?mix(W,Y,(f-30)/15):f<72?Y:f<82?mix(Y,Z,(f-72)/10):Z;
+ const path=n=>{c.beginPath();c.moveTo(...P[0]);for(let j=1;j<=3;j++){const q=clamp(n-j+1,0,1);if(q<=0)break;c.lineTo(P[j-1][0]+(P[j][0]-P[j-1][0])*q,P[j-1][1]+(P[j][1]-P[j-1][1])*q)}c.stroke()};c.lineCap=c.lineJoin='round';
+ if(!hard){c.strokeStyle='#ffffff26';c.lineWidth=2;path(3);if(G.glow>.02){c.strokeStyle=`rgba(255,255,255,${G.glow*.16})`;c.lineWidth=18;path(3);c.strokeStyle=`rgba(255,255,255,${G.glow*.3})`;c.lineWidth=9;path(3)}
+  if(f>1){c.strokeStyle='#0c2f3a4d';c.lineWidth=6;path(G.surge?3:f/100*3);c.strokeStyle=G.surge?'#fff':`rgba(${C[0]|0},${C[1]|0},${C[2]|0},${C[3]})`;c.lineWidth=G.surge?4:3;path(G.surge?3:f/100*3)}}
+ if(G.glow>.05)G.b.forEach((b,j)=>{for(let n=0;n<3;n++){const l=s*(1.6+(still?.5:(now*2.6+n*.33+j*.2)%1)*2.4)*G.glow;c.strokeStyle=`rgba(255,255,255,${G.glow*(.75-n*.2)})`;c.lineWidth=3;c.beginPath();c.moveTo(b.sx-s*1.3,b.sy+(n-1)*s*.5);c.lineTo(b.sx-s*1.3-l,b.sy+(n-1)*s*.5);c.stroke()}})}
+let gapT='',gapA=0;
+function strip(dt){if(!R||hard||T)return;const g=gapNow(),ta=clamp(tail(G)/G.total,0,1),tb=clamp(tail(R)/R.total,0,1);laneG+=(g-laneG)*Math.min(1,dt*3);
+ gapA-=dt;if(gapA<=0){gapA=.4;const v=laneG-trend;trend=laneG;const ab=Math.abs(laneG),t=(ab<6?'Neck and neck':laneG>0?`You lead by ${ab.toFixed(0)} m`:`Rivals lead by ${ab.toFixed(0)} m`)+'|'+(cd>0?'Both flocks ready':Math.abs(v)<.12?'Holding steady':laneG>0?(v>0?'Pulling away':'They\'re closing'):v>0?'You\'re closing':'They\'re pulling away');if(t!==gapT){gapT=t;const [a,b]=t.split('|');$('gap').innerHTML=`${a}<small>${b}</small>`}}
+ {const [c,w,h]=fit($('lead')),y=h/2,d=laneG<0?-1:1,half=Math.min(w*.4,150)*Math.min(1,Math.abs(laneG)/90)+13,ax=w/2+d*half,bx=w/2-d*half;c.lineCap='round';c.strokeStyle='#ffffff3d';c.lineWidth=2;c.setLineDash([1,7]);c.beginPath();c.moveTo(14,y);c.lineTo(w-14,y);c.stroke();c.setLineDash([]);
+  c.strokeStyle=d>0?YOU:RIV;c.lineWidth=5;c.beginPath();c.moveTo(ax,y);c.lineTo(bx,y);c.stroke();for(const [x,q,col] of [[bx,R,RIV],[ax,G,YOU]]){c.fillStyle=col;c.beginPath();c.arc(x,y,12,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();bird(c,x-2,y+2,4.4,leader(q).id,.12)}}
+ {const [c,w,h]=fit($('track')),x0=9,W=w-26,base=h-2,H=h-17,X=p=>x0+p*W,top=p=>base-H*(.35+.35*wave(p*26));   // weather you've been through is coloured in; what's ahead stays the leader's secret
+  c.fillStyle='#ffffff4d';c.beginPath();c.moveTo(x0,base);for(let x=x0;x<=X(1);x+=2)c.lineTo(x,top((x-x0)/W));c.lineTo(X(1),base);c.fill();
+  for(const e of G.course){const a=X(e.a/G.total),b=X(Math.min(e.b,G.p)/G.total);if(b<=a)continue;c.fillStyle=LC[e.n];c.beginPath();c.moveTo(a,base);for(let x=a;x<b;x+=2)c.lineTo(x,top((x-x0)/W));c.lineTo(b,top((b-x0)/W));c.lineTo(b,base);c.fill()}
+  c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(X(1)+2,base);c.lineTo(X(1)+2,2);c.stroke();for(let n=0;n<6;n++){c.fillStyle=(n%3+(n/3|0))%2?'#0c2f3a':'#fff';c.fillRect(X(1)+3+n%3*3.4,2+(n/3|0)*4,3.4,4)}
+  for(const [p,col,q] of [[tb,RIV,5],[ta,YOU,7]]){const x=X(p),y=top(p)-q-4;c.strokeStyle='#fff';c.lineWidth=2;c.fillStyle=col;c.beginPath();c.moveTo(x,top(p)-1);c.lineTo(x-q*.75,y+q*.5);c.arc(x,y,q,Math.PI*.82,Math.PI*.18);c.closePath();c.stroke();c.fill()}}}
+function draw(dt){const [c,w,h]=fit($('cv')),now=performance.now()/1000,wide=w>h,top=T||hard?(wide?78:90):wide?112:192,H=h-top-(wide?24:T?212:64),lh=H/3,Y=l=>top+lh*(2.5-l),me=G.b[G.me],Ld=leader(G).you;
  view+=((Ld?1:0)-view)*(1-Math.exp(-dt*1.3));
  const near=wide?64:42,far=wide?44:23,ppb=near+(far-near)*sm(view),lx=w*(wide?.42:.55)-sm(view)*w*.05,X=q=>lx+(q-G.p)*ppb,qAt=x=>G.p+(x-lx)/ppb,yAt=y=>2.5-(y-top)/lh,s=clamp(lh*.2,12,wide?22:19)*(1-.08*sm(view)),unit=wide?27:17;
  sky(c,w,h,G.p*34);
@@ -333,113 +427,179 @@ function draw(dt){const [c,w,h]=fit($('cv')),now=performance.now()/1000,wide=w>h
  weather(c,w,h,qAt,yAt,now,lh);streaks(c,w,h,qAt,yAt,now);drift(c,w,h,qAt,yAt,now);
  if(!still&&amb>.25&&Math.random()<dt*.22)flashT=1;if(flashT>0){flashT-=dt*2.4;c.fillStyle=`rgba(226,234,255,${Math.max(0,flashT)*.16})`;c.fillRect(0,0,w,h)}
  {const fx=X(G.total);if(fx<w+140){const g=c.createLinearGradient(fx-90,0,fx+90,0);g.addColorStop(0,'#fff3c900');g.addColorStop(.5,'#fff3c9b3');g.addColorStop(1,'#fff3c900');c.fillStyle=g;c.fillRect(fx-90,0,180,h)}}
+ if(R)others(c,w,h,s,X,top,lh,wide,now,dt);
  // rest links between birds at one height
  for(const b of G.b){const i=G.b.indexOf(b),calm=still?0:1,A=b.air||0,W=b.wind||0;b.px=(b.px??b.x)+(b.x-(b.px??b.x))*Math.min(1,dt*9);b.fy=(b.fy||0)+((b.fade?.7:0)-(b.fy||0))*Math.min(1,dt*2);
   b.sx=lx+b.px*unit+Math.sin(now*40)*b.wob*4+calm*(Math.sin(now*.9+i*2)*2+Math.sin(now*13+i)*A*2.4);b.sy=top+lh*(2.5-b.y)-b.px*s*.1+b.fy*s+clamp((30-b.st)/30,0,1)*s*.6+calm*(Math.sin(now*1.25+i*1.7)*lh*.035+Math.sin(now*3.1+i*2.3)*lh*(.05*A+.03*W))}
  for(const b of G.b){b.rs=(b.rs||0)+((b.resting?1:0)-(b.rs||0))*Math.min(1,dt*2.5);const o=ahead(G,b);if(b.rs<.03||!o)continue;const g=c.createLinearGradient(b.sx,0,o.sx,0);g.addColorStop(0,'#ffffff00');g.addColorStop(.5,`rgba(255,255,255,${b.rs*.2})`);g.addColorStop(1,'#ffffff00');c.strokeStyle=g;c.lineWidth=s*.9;c.lineCap='round';c.beginPath();c.moveTo(b.sx,b.sy);c.quadraticCurveTo((b.sx+o.sx)/2,(b.sy+o.sy)/2+3,o.sx,o.sy);c.stroke()}
+ surgeLine(c,s,now,dt);
  const bq=G.ph-Math.floor(G.ph);
  [...G.b].sort((a,b)=>a.you-b.you).forEach(b=>{b.tl=(b.tl||0)+(clamp(-(b.vy||0)*.34-(b.sig?b.sig*.16:0),-.5,.5)-(b.tl||0))*Math.min(1,dt*9);const tilt=b.tl;
   if(G.boost>0){c.strokeStyle='#ffffffb0';c.lineWidth=3;for(let n=-1;n<2;n++){c.beginPath();c.moveTo(b.sx-s*1.6,b.sy+n*s*.5);c.lineTo(b.sx-s*(2.4+(still?0:(now*3+n*.3)%1)),b.sy+n*s*.5);c.stroke()}}
   c.save();c.translate(b.sx,b.sy);c.rotate(tilt);bird(c,0,0,s,b.id,G.ph+(b.you?0:.03*b.x));c.restore();
   if(b.sig&&!hard){const y=b.sy-b.sig*s*2.3,q=still?0:Math.sin(now*12)*3;c.strokeStyle='#0c2f3a';c.lineCap=c.lineJoin='round';for(const [col,lw] of [['#0c2f3a',8],['#ffe066',4.5]]){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(b.sx-9,y+b.sig*(8)-q*b.sig);c.lineTo(b.sx,y-b.sig*2-q*b.sig);c.lineTo(b.sx+9,y+b.sig*8-q*b.sig);c.stroke()}}
   const W=s*2.2,bx=b.sx-W/2,by=b.sy+s*1.15;if(!hard){c.fillStyle='#0c2f3acc';c.beginPath();c.roundRect(bx-2,by-2,W+4,9,5);c.fill();c.fillStyle=b.st<25?'#ff5a40':b.st<55?'#ffc04d':'#56e0b8';c.beginPath();c.roundRect(bx,by,Math.max(3,W*b.st/100),5,3);c.fill()}
-  if(b.you&&!hard){const R=s*1.35,f=flash&&flash.a>0?flash:null;c.lineWidth=2;c.strokeStyle='#ffffffb0';c.beginPath();c.arc(b.sx,b.sy,R,0,7);c.stroke();c.lineWidth=4;c.strokeStyle=`rgba(255,255,255,${.35+.65*bq})`;c.beginPath();c.arc(b.sx,b.sy,R+(1-bq)*s*1.9,0,7);c.stroke();
+  if(b.you&&!hard&&!T?.L.bars){const R=s*1.35,f=flash&&flash.a>0?flash:null;c.lineWidth=2;c.strokeStyle='#ffffffb0';c.beginPath();c.arc(b.sx,b.sy,R,0,7);c.stroke();c.lineWidth=4;c.strokeStyle=`rgba(255,255,255,${.35+.65*bq})`;c.beginPath();c.arc(b.sx,b.sy,R+(1-bq)*s*1.9,0,7);c.stroke();
    if(f){const col=f.g===0?'#7dffd8':f.g===1?'#fff':'#ffd02e';c.globalAlpha=Math.min(1,f.a*1.5);c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.arc(b.sx,b.sy,R+(f.g<2?(1-f.a)*s*.6:0),0,7);c.stroke();c.font='800 21px "Barlow Condensed",sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#0c2f3a';const ty=b.sy-s*1.75;c.strokeText(f.t,b.sx,ty);c.fillStyle=col;c.fillText(f.t,b.sx,ty);c.globalAlpha=1;f.a-=dt*1.8}
    }
-  const ld=b===leader(G),tag=b.you?(ld?'You lead':hard?'You':'You, '+RANK[rankOf(G,b)]):b.person&&b.who?(ld?b.who+' leads':b.who):ld?'Leads':'';if(tag){c.font='700 15px "Barlow Condensed",sans-serif';const tw=c.measureText(tag).width+14;c.fillStyle=ld?'#ffe066':b.you?'#e8402c':'#0c2f3a';c.beginPath();c.roundRect(b.sx-tw/2,by+9,tw,19,5);c.fill();c.fillStyle=ld?'#0c2f3a':'#fff';c.textAlign='center';c.fillText(tag,b.sx,by+23)}});
+  const ld=b===leader(G),tag=b.you?(ld?'You lead':hard?'You':'You, '+RANK[rankOf(G,b)]):b.person&&b.who?(ld?b.who+' leads':b.who):ld?'Leads':'';if(tag){c.font='700 15px "Barlow Condensed",sans-serif';const tw=c.measureText(tag).width+14;c.fillStyle=ld?'#ffe066':b.you?'#e8402c':'#0c2f3a';c.beginPath();const up=ld&&!b.you&&!wide&&Math.abs(b.sx-me.sx)<70&&Math.abs(b.sy-me.sy)<34?-s*3.1-32:0;c.roundRect(b.sx-tw/2,by+9+up,tw,19,5);c.fill();c.fillStyle=ld?'#0c2f3a':'#fff';c.textAlign='center';c.fillText(tag,b.sx,by+23+up)}});
+ if(T)spot(c,w,h,s,wide,bq,now,dt);
  if(bub&&bub.a>0){bub.a-=dt;c.font=`700 ${bub.big?20:17}px Barlow,sans-serif`;c.textAlign='left';const W=c.measureText(bub.t).width+20,x=clamp(bub.b.sx-W*.3,8,w-W-8),y=bub.b.sy-s*1.7;c.fillStyle='#fff';c.beginPath();c.roundRect(x,y-32,W,32,9);c.fill();c.beginPath();c.moveTo(bub.b.sx-6,y-1);c.lineTo(bub.b.sx+8,y-1);c.lineTo(bub.b.sx+2,y+9);c.fill();c.fillStyle='#0c2f3a';c.fillText(bub.t,x+10,y-10)}
- if(msg&&msg.a>0){msg.a-=dt*.6;c.globalAlpha=Math.min(1,msg.a*2);c.font='800 34px "Barlow Condensed",sans-serif';const mw=c.measureText(msg.t).width;if(mw>w-32)c.font=`800 ${Math.floor(34*(w-32)/mw)}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#0c2f3a';const y=wide?58:h-46;if(wide)c.translate(w*.12,0);c.strokeText(msg.t,w/2,y);c.fillStyle=msg.g?'#ffd02e':'#7dffd8';c.fillText(msg.t,w/2,y);if(wide)c.translate(-w*.12,0);c.globalAlpha=1}
+ if(msg&&msg.a>0){msg.a-=dt*.6;c.globalAlpha=Math.min(1,msg.a*2);c.font='800 34px "Barlow Condensed",sans-serif';const mw=c.measureText(msg.t).width;if(mw>w-32)c.font=`800 ${Math.floor(34*(w-32)/mw)}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#0c2f3a';const y=wide?(T||hard?52:h-22):T?$('coach').offsetTop-14:h-26;if(wide)c.translate(w*.12,0);c.strokeText(msg.t,w/2,y);c.fillStyle=msg.g?'#ffd02e':'#7dffd8';c.fillText(msg.t,w/2,y);if(wide)c.translate(-w*.12,0);c.globalAlpha=1}
 }
+/* ---------- tutorial: a calm flight that teaches one thing at a time by having you do it ---------- */
+let T=null;
+const noTut=()=>{T=null;$('coach').hidden=true;$('race').classList.remove('tut','look','hush')};
+function weatherIn(name,z,want,d,len){const a=G.p+d,e={n:name,z,want,fit:0,span:0,a,b:a+len,i:++T.n,in:z.map(()=>.4),out:z.map(()=>0),you:null,one:false,storm:0,plan:0};G.course.push(e);T.e=e;return e}
+const past=again=>{const e=T.e;if(G.p>e.b+.4){if(e.one)return 2;T.x='Let\'s try that one again.';again()}return 0};
+const mine=()=>G.b[G.me],keys=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const LESS=[
+ {t:'Flap on the beat',x:()=>keys?'Click, or press the space bar, when the ring closes on your bird.':'Tap anywhere when the ring closes on your bird.',n:5,spot:()=>[mine()],hint:'tap',done:()=>{if(T.tap){T.c++;if(T.c>1)T.dimTo=0}T.tap=0;return T.c}},
+ {t:'Watch the stamina bars',x:()=>'The leader tires fast. You recover while you\'re behind a teammate at your own height.',go(){leader(G).st=62;mine().st=40},spot:()=>[mine(),leader(G)],bars:1,btn:'Got it'},
+ {t:'Fill the line together',x:()=>'The line through your flock fills when everyone flaps on the beat. Fill it to set off a surge!',n:1,go(){G.meter=Math.max(G.meter,66);G.b.forEach(b=>b.st=Math.max(b.st,60))},hint:'tap',done:()=>{G.meter=Math.max(G.meter,55);return G.surge?1:0},ok:'Flock surge!',hold:2.4},
+ {t:'Swipe up twice to climb',x:()=>mine().sig===1?'That\'s the signal. Swipe up again!':'The first swipe signals your flock. The second one moves you.'+(keys?' Or press the up arrow twice.':''),n:1,up:1,hint:'up',done:()=>mine().lane===2?1:0,ok:'You climbed'},
+ {t:'Swipe down twice to come back',x:()=>mine().sig===-1?'Signal sent. Swipe down again!':'Up here you\'re on your own, so you\'re tiring. Get back behind your flock.',n:1,up:1,hint:'down',done:()=>mine().lane===1?1:0,ok:'Back in the shelter'},
+ {t:'Swipe left to drop back',x:()=>'You\'re 2nd in line. Let the bird behind you go ahead.',n:1,side:1,hint:'left',done:()=>rankOf(G,mine())===2?1:0,ok:'Now you\'re 3rd'},
+ {t:'Swipe right to move up',x:()=>'Take your place back.',n:1,side:1,hint:'right',done:()=>rankOf(G,mine())===1?1:0,ok:'2nd again'},
+ {t:'You\'re in the lead',x:()=>'Nobody can take the front. Goose got tired and dropped back, and you were 2nd, so it\'s your turn.',go(){G.b[0].st=30;G.ord.push(G.ord.shift());mine().st=85},spot:()=>[mine()],btn:'Got it'},
+ {t:'Only the leader sees this',x:()=>T.x||(mine().lane?'A storm is coming up high. Swipe down twice, and your flock will follow. With friends, call it out loud!':'Good. Stay low until it passes.'),n:2,up:1,ban:1,look:()=>mine().lane>0,hint:()=>mine().lane?'down':'',go(){T.dimTo=0;this.new()},new(){weatherIn('Storm above',['c','s','s'],'Low',11,6)},done(){if(!mine().lane)T.x='';return Math.max(mine().lane?0:1,past(()=>this.new()))},ok:'Everyone made it'},
+ {t:'Make a Flying V',x:()=>T.x||(mine().lane!==1?'Tailwind ahead. You take the middle: swipe up twice. One bird tucks in behind, the others go high and low.':shapeOf(G)==='Flying V'?'That\'s the V! Everyone behind you gets to rest.':'You\'re in place. Your flock is moving around you.'),n:2,up:1,ban:1,look:()=>mine().lane!==1,hint:()=>mine().lane===0?'up':mine().lane===2?'down':'',go(){this.new()},new(){weatherIn('Tailwind',['f','f','f'],'Flying V',11,7)},done(){if(mine().lane===1)T.x='';return Math.max(mine().lane===1?1:0,past(()=>this.new()))},ok:'Great shape'},
+ {t:'Tired? Give up the front',x:()=>'Your bar is nearly empty, and a tired leader slows everyone. Swipe left to go to the back.',n:1,side:1,go(){mine().st=26},spot:()=>[mine()],bars:1,hint:'left',done:()=>rankOf(G,mine())===3?1:0,ok:'Now you can rest',hold:1.8}];
+function learn(then){begin();hard=false;$('race').classList.remove('bare');R=null;G=makeGame({},Math.random,{me:1});G.course=[];G.total=1e6;cd=0;$('count').textContent='';T={i:-1,then,n:0,dim:0};$('race').classList.add('tut');$('coach').hidden=false;lesson()}
+function lesson(){const i=T.i+1;if(i>=LESS.length){graduate();return}Object.assign(T,{i,L:LESS[i],c:0,tap:0,ok:0,x:'',v:-1,said:'',dimTo:LESS[i].spot?.5:0});const L=T.L;if(L.go)L.go();
+ $('coach').classList.remove('ok');$('cStep').textContent=`${i+1} of ${LESS.length}`;$('cT').textContent=L.t;$('cRow').innerHTML=L.btn?`<button id="cNext">${L.btn}</button>`:L.n>1?'<i></i>'.repeat(L.n):'';if(L.btn)$('cNext').onclick=()=>{$('cNext').blur();lesson()};$('race').classList.toggle('hush',!L.ban)}
+function coach(dt){const L=T.L,m=mine();G.ordT=G.t;m.off=Math.max(m.off,-3);G.b.forEach(b=>b.st=Math.max(b.st,b.you?18:30)); // nobody runs out or trades places while you learn
+ $('race').classList.toggle('look',!!(L.look&&!T.ok&&L.look()&&T.e&&T.e.a-G.p<=TU.warn));
+ if(T.ok){T.ok-=dt;if(T.ok<=0)lesson();return}
+ const x=L.x();if(x!==T.said){T.said=x;$('cX').textContent=x}
+ if(!L.done)return;const v=Math.min(L.n,L.done());if(v!==T.v){T.v=v;$('cRow').querySelectorAll('i').forEach((q,i)=>q.classList.toggle('on',i<v))}
+ if(v>=L.n){T.ok=L.hold||1.3;T.dimTo=0;$('coach').classList.add('ok');$('cT').textContent=L.ok||'You\'ve got the beat';[587,880].forEach((f,i)=>setTimeout(()=>snd(f,.2,.15,'triangle'),i*90))}}
+function spot(c,w,h,s,wide,bq,now,dt){ // darken everything but the thing that matters, and show the finger move
+ const L=T.L;T.dim+=(T.dimTo-T.dim)*Math.min(1,dt*5);
+ if(T.dim>.02&&L.spot){const B=L.spot(),bw=L.bars?s*1.9:s*2.9,xs=B.map(b=>b.sx),ys=B.map(b=>L.bars?b.sy+s*1.15+9:b.sy+s*.2),bh=L.bars?26:s*3.1,q=still?0:Math.sin(now*4)*2,box=[Math.min(...xs)-bw-q,Math.min(...ys)-bh-q,Math.max(...xs)-Math.min(...xs)+2*(bw+q),Math.max(...ys)-Math.min(...ys)+2*(bh+q),20];
+  c.fillStyle=`rgba(6,24,34,${T.dim})`;c.beginPath();c.rect(0,0,w,h);c.roundRect(...box);c.fill('evenodd');c.lineWidth=3;c.strokeStyle=`rgba(255,224,102,${Math.min(1,T.dim*2)})`;c.beginPath();c.roundRect(...box);c.stroke()}
+ const k=T.ok?'':typeof L.hint==='function'?L.hint():L.hint;if(!k)return;
+ const x0=wide?w*.53:w*.84,y0=mine().sy,V={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[k],D=wide?46:52;let x=x0,y=y0,a=1,z=1;
+ if(k==='tap'){const d=still?0:Math.min(bq,1-bq);z=d<.12?.82:1;if(d<.12){c.strokeStyle='#ffffffcc';c.lineWidth=3;c.beginPath();c.arc(x,y,24+d*60,0,7);c.stroke()}}
+ else{const two=k==='up'||k==='down',u=still?.6:(now/(two?2:1.7))%1,q=two?(u<.33?u/.33:u<.42?-1:u<.75?(u-.42)/.33:-1):(u<.5?u/.5:-1);if(q<0)a=0;else{const e=sm(q)-.5;x+=V[0]*D*e*1.5;y+=V[1]*D*e*1.5;a=Math.min(1,q*6,(1-q)*6)}
+  const ex=x0+V[0]*D,ey=y0+V[1]*D;c.lineCap=c.lineJoin='round';for(const [col,lw] of [['#0c2f3a',9],['#ffe066',4.5]]){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x0-V[0]*D,y0-V[1]*D);c.lineTo(ex,ey);c.moveTo(ex-V[0]*12-V[1]*11,ey-V[1]*12-V[0]*11);c.lineTo(ex,ey);c.lineTo(ex-V[0]*12+V[1]*11,ey-V[1]*12+V[0]*11);c.stroke()}
+  if(two){c.font='800 22px "Barlow Condensed",sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#0c2f3a';c.strokeText('x2',x0-26,y0+7);c.fillStyle='#ffe066';c.fillText('x2',x0-26,y0+7)}}
+ c.globalAlpha=Math.max(0,a);c.fillStyle='#ffffffe6';c.strokeStyle='#0c2f3a';c.lineWidth=3;c.beginPath();c.arc(x,y,17*z,0,7);c.fill();c.stroke();c.globalAlpha=1}
+function onward(t){if(t==='together'){home();meet()}else begin()}
+function graduate(){const t=T.then;noTut();S.tut=true;save();paused=true;panel(`<h2>You're ready to race</h2><p>The first flock to get all four birds across wins.</p><ul><li>Flap on the beat.</li><li>Rest behind a teammate at your own height.</li><li>When you lead, read the sky and call the shape.</li><li>When you tire, swipe left and let 2nd take over.</li></ul><button class="p" id="onw">${t==='together'?'Fly together':'Fly solo'}</button><button id="bk">Back to the start</button>`);$('onw').onclick=()=>onward(t);$('bk').onclick=home}
+$('cSkip').onclick=()=>{const t=T?.then;S.tut=true;save();onward(t)};
 /* ---------- input: a touch is a flap at once, and becomes a swipe if it slides ---------- */
 const live=()=>!paused&&$('over').hidden&&cd<=0&&!G.done&&!$('race').hidden;
 function doFlap(){const s0=G.b[G.me].st,g=flap(G,clamp((performance.now()-last)/1000,0,.05));C2.cost+=G.b[G.me].st-s0;flash={t:['Perfect','Good','Early','Late'][g],g,a:1};if(g<2)snd(g?620:820,.07,.1)}
-function doPlace(d){const b=G.b[G.me],q=place(G,G.me,d);if(q.held){say(`${q.held.n} has the front`,1);snd(200,.12,.14);return}if(q.edge){say(d>0?'You\'re already in front':'You\'re already last',1);return}
- if(G.remote){G.mine=G.t+.7;tell('mv',{d})}snd(d>0?520:400,.14,.16,'sine',d>0?700:300);say(q.led?`To the back. ${leader(G).n} leads`:`You're ${RANK[rankOf(G,b)]}`)}
-function doSwipe(d){const s0=G.b[G.me].st,r=swipe(G,d);C2.cost+=G.b[G.me].st-s0;if(NG)NG.now=1;if(r.edge)say(d>0?'Already at the top':'Already at the bottom',1);else if(r.moved){snd(d>0?420:640,.2,.18,'sine',d>0?760:380);if(!r.clean)say('Off the beat',1)}else snd(500,.08,.12)}
+function doPlace(d){if(T&&!T.L.side)return;const b=G.b[G.me],q=place(G,G.me,d);if(q.held){say(`${q.held.n} has the front`,1);snd(200,.12,.14);return}if(q.edge){say(d>0?'You\'re already in front':'You\'re already last',1);return}
+ if(G.remote){G.mine=G.t+.7;up('mv',{d})}snd(d>0?520:400,.14,.16,'sine',d>0?700:300);say(q.led?`To the back. ${leader(G).n} leads`:`You're ${RANK[rankOf(G,b)]}`)}
+function doSwipe(d){if(T&&!T.L.up)return;const s0=G.b[G.me].st,r=swipe(G,d);C2.cost+=G.b[G.me].st-s0;if(NG)NG.now=1;if(r.edge)say(d>0?'Already at the top':'Already at the bottom',1);else if(r.moved){snd(d>0?420:640,.2,.18,'sine',d>0?760:380);if(!r.clean)say('Off the beat',1)}else snd(500,.08,.12)}
 const P=new Map();
-$('cv').addEventListener('pointerdown',e=>{e.preventDefault();if(!live())return;try{$('cv').setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});doFlap()});
+$('cv').addEventListener('pointerdown',e=>{e.preventDefault();if(!live())return;try{$('cv').setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});doFlap();if(T)T.tap=flash.g<2?1:0});
 $('cv').addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||p.d||!live())return;const dy=e.clientY-p.y,dx=e.clientX-p.x;if(Math.abs(dy)>26&&Math.abs(dy)>Math.abs(dx)*1.1){p.d=1;doSwipe(dy<0?1:-1)}else if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)*1.3){p.d=1;doPlace(dx>0?1:-1)}});
 for(const t of['pointerup','pointercancel'])$('cv').addEventListener(t,e=>P.delete(e.pointerId));
-addEventListener('keydown',e=>{if($('race').hidden||!$('over').hidden||e.repeat||e.target.closest?.('button'))return;const d={ArrowUp:1,ArrowDown:-1,Space:0,ArrowRight:2,ArrowLeft:-2}[e.code];if(d===undefined)return;e.preventDefault();if(!live())return;doFlap();if(Math.abs(d)===2)doPlace(d/2);else if(d)doSwipe(d)});
+addEventListener('keydown',e=>{if($('race').hidden||!$('over').hidden||e.repeat||e.target.closest?.('button'))return;const d={ArrowUp:1,ArrowDown:-1,Space:0,ArrowRight:2,ArrowLeft:-2}[e.code];if(d===undefined)return;e.preventDefault();if(!live())return;doFlap();if(T)T.tap=flash.g<2?1:0;if(Math.abs(d)===2)doPlace(d/2);else if(d)doSwipe(d)});
 function panel(x){$('over').innerHTML=`<div class="sheet">${x}</div>`;$('over').hidden=false;$('over').scrollTop=0;$('over').querySelector('button').focus({preventScroll:true})}
-function finish(){if(NG&&NG.host&&!NG.sent){NG.sent=1;NG.end(outcome(G))}const m=G.b[G.me],n=m.gr.reduce((a,b)=>a+b,0),on=n?Math.round((m.gr[0]+m.gr[1])/n*100):0,t=G.t,rec=!NG&&(!S.best||t<S.best),mv=G.course.filter(e=>e.you!=null),av=mv.length?mv.reduce((s,e)=>s+e.you,0)/mv.length:0;if(rec){S.best=t;save()}snd(660,.6,.25,'triangle',990);
- panel(`<h2>Everyone made it</h2><p>${t.toFixed(1)} seconds${NG?'':rec?', your best so far':`. Your best is ${S.best.toFixed(1)}`}.</p>
- <dl><dt>In shape on arrival</dt><dd>${G.together} of ${G.course.length}</dd><dt>You moved this far ahead, on average</dt><dd>${mv.length?av.toFixed(1)+' beats':'No moves'}</dd><dt>Time you spent in storms</dt><dd>${m.storm.toFixed(1)} s</dd><dt>Your flaps on the beat</dt><dd>${on}%</dd><dt>Time you spent resting</dt><dd>${Math.round(m.rest/t*100)}%</dd></dl>
- <h3>Shapes you made</h3><table><thead><tr><th>Sky</th><th>Led by</th><th>Best<br>shape</th><th>Yours</th><th>Time in<br>shape</th></tr></thead><tbody>${G.course.map(e=>{const k=Object.entries(e.sh||{Loose:0}).sort((a,b)=>b[1]-a[1])[0][0];return `<tr><td>${e.n}</td><td>${G.b[e.by??G.me].n}</td><td>${e.want==='Low'||e.want==='High'?'All '+e.want.toLowerCase():e.want}</td><td>${k}</td><td>${Math.round(e.fit/Math.max(.1,e.span)*100)}%</td></tr>`}).join('')}</tbody></table>
- <h3>Your flock</h3><table><thead><tr><th>Bird</th><th>In<br>front</th><th>Resting</th><th>Lowest<br>stamina</th></tr></thead><tbody>${G.b.map(b=>`<tr><td>${b.n}</td><td>${b.lead.toFixed(0)} s</td><td>${b.rest.toFixed(0)} s</td><td>${b.low.toFixed(0)}%</td></tr>`).join('')}</tbody></table>
- <button class="p" id="again">Fly again</button><button id="back">Change the timing</button>`);$('again').onclick=()=>begin();$('back').onclick=home;if(NG){$('again').textContent='Back to the room';$('again').onclick=toRoom;$('back').remove()}}
-function home(){cancelAnimationFrame(run);NG=null;$('race').hidden=true;$('lobby').hidden=false;requestAnimationFrame(hero)}
-function pause(){if(!G||G.done||paused||$('race').hidden)return;if(NG){if(document.hidden)return;panel('<h2>Leave the flight?</h2><p>The flock keeps flying while you decide.</p><button class="p" id="res">Keep flying</button><button id="quit">Leave</button>');$('res').onclick=()=>$('over').hidden=true;$('quit').onclick=leaveRoom;return}paused=true;panel('<h2>Paused</h2><button class="p" id="res">Keep flying</button><button id="quit">Leave</button>');$('res').onclick=()=>{$('over').hidden=true;paused=false;cd=2;cs=-1;last=performance.now();if(AC)AC.resume()};$('quit').onclick=home}
+function finish(win){const m=G.b[G.me],g=Math.abs(gapNow()),on=b=>b.taps?Math.round(b.on/b.taps*100)+'%':'None',mx=Math.max(20,...gains.map(Math.abs)),all=(q,k)=>q.b.reduce((n,b)=>n+b[k],0),hi=gains.indexOf(Math.max(...gains)),lo=gains.indexOf(Math.min(...gains));G.done=true;snd(win?660:220,.6,.25,'triangle',win?990:140);
+ const row=(n,a,b)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`,pc=q=>Math.round(all(q,'on')/Math.max(1,all(q,'taps'))*100)+'%',rs=q=>Math.round(all(q,'rest')/4/Math.max(1,q.t)*100)+'%';
+ panel(`<h2>${win?'Your flock wins':'Rivals win'}</h2><p>${hard?'Hard mode. ':''}By ${g.toFixed(0)} m in ${Math.round(G.t)} seconds. ${win?`You gained most in the ${G.course[hi].n.toLowerCase()}`:`You lost most in the ${G.course[lo].n.toLowerCase()}`}.</p>
+ <h3>Your flock</h3><table><thead><tr><th>Bird</th><th>Time<br>leading</th><th>Flaps on<br>beat</th><th>Resting</th><th>Lowest<br>stamina</th></tr></thead><tbody>${[...G.b].sort((a,b)=>b.lead-a.lead).map(b=>`<tr><td>${b.you||b.who?`${b.k.n}<br>`:b.k.n}${b.you?'<span class="you" style="margin:0">You</span>':b.who||''}</td><td>${b.lead.toFixed(0)} s</td><td>${on(b)}</td><td>${Math.round(b.rest/Math.max(1,G.t)*100)}%</td><td>${b.low.toFixed(0)}%</td></tr>`).join('')}</tbody></table>
+ <h3>Your flaps</h3><div class="tb">${[['Perfect','#19a88b'],['Good','#8fd3c3'],['Early','#f0a020'],['Late','#e8402c']].map(([n,c],i)=>`<div><i style="height:${Math.max(3,m.gr[i]/Math.max(1,...m.gr)*54)}px;background:${c}"></i><b>${m.gr[i]}</b><span>${n}</span></div>`).join('')}</div>
+ <h3>Flock against flock</h3><table><thead><tr><th></th><th>Yours</th><th>Rivals</th></tr></thead><tbody>${row('Flaps on beat',pc(G),pc(R))+row('Flock surges',G.surges,R.surges)+row('In shape on arrival',`${G.together} of ${G.course.length}`,`${R.together} of ${R.course.length}`)+row('Resting',rs(G),rs(R))+row('Lead changes',G.changes,R.changes)+row('Bumps',G.bumps,R.bumps)}</tbody></table>
+ <h3>Meters gained or lost</h3>${gains.map((v,i)=>[v,G.course[i]]).filter(q=>G.p>q[1].a).map(([v,e])=>`<div class="leg"><span>${e.n}</span><u><i style="${v<0?'right':'left'}:50%;width:${Math.abs(v)/mx*48}%;background:${v<0?'#e8402c':'#0f7f6c'}"></i></u><b>${v>=.5?'+':v<=-.5?'\u2212':''}${Math.abs(v).toFixed(0)} m</b></div>`).join('')}
+ <button class="p" id="again">Race again</button><button id="back">Change birds or settings</button>`);$('again').onclick=()=>begin();$('back').onclick=home;if(NG){$('again').textContent='Back to the room';$('again').onclick=toRoom;$('back').remove()}}
+function home(){noTut();cancelAnimationFrame(run);NG=null;R=null;lobby();$('race').hidden=true;$('lobby').hidden=false;requestAnimationFrame(hero)}
+function pause(){if(!G||G.done||paused||$('race').hidden)return;if(NG){if(document.hidden)return;panel('<h2>Leave the flight?</h2><p>The race keeps going while you decide.</p><button class="p" id="res">Keep flying</button><button id="quit">Leave</button>');$('res').onclick=()=>$('over').hidden=true;$('quit').onclick=leaveRoom;return}paused=true;panel('<h2>Paused</h2><button class="p" id="res">Keep flying</button><button id="quit">Leave</button>');$('res').onclick=()=>{$('over').hidden=true;paused=false;cd=2;cs=-1;last=performance.now();if(AC)AC.resume()};$('quit').onclick=home}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 /* ---------- online: rooms over Supabase Realtime broadcast, the same way Sumo Slam does it. No tables are used.
    The phone that makes the room runs the flight. Every phone judges its own taps, so the beat never lags. ---------- */
 const WW={url:'https://bekcyzospcruszqtpcpe.supabase.co',key:'sb_publishable_eHpZIgofIqg32ncq3B73fw_vXdNbdzY'};
 const RT=()=>(window.__WWRT||WW.url.replace(/^http/,'ws')+'/realtime/v1/websocket')+`?apikey=${encodeURIComponent(WW.key)}&vsn=1.0.0`;
-const clean=t=>String(t??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,10),BN=['Goose','Swift','Bar-head','Albatross'],BI=['goose','swift','barhead','albatross'];
+const clean=t=>String(t??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,10),BD=['goose','swift','barhead','albatross','pelican','falcon','crane','stork'],okB=x=>BIRDS[x]?x:null,nil8=()=>Array(8).fill(null);
 let N=null,ref=0;
-function link(code){return new Promise((ok,no)=>{let ws,on=false;try{ws=new WebSocket(RT())}catch(e){no(e);return}const topic='realtime:flock-room-'+code,jr=String(++ref),tm=setTimeout(()=>{if(!on){try{ws.close()}catch(e){}no(new Error('slow'))}},8000);
+function link(code){return new Promise((ok,no)=>{let ws,on=false;try{ws=new WebSocket(RT())}catch(e){no(e);return}const topic='realtime:flock2-room-'+code,jr=String(++ref),tm=setTimeout(()=>{if(!on){try{ws.close()}catch(e){}no(new Error('slow'))}},8000);
  ws.onopen=()=>ws.send(JSON.stringify({topic,event:'phx_join',ref:jr,join_ref:jr,payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}}));
- ws.onmessage=v=>{let m;try{m=JSON.parse(v.data)}catch(e){return}if(m.event==='phx_reply'&&m.ref===jr){clearTimeout(tm);if(m.payload?.status==='ok'){on=true;ok({ws,topic})}else no(new Error('refused'));return}if(m.event==='broadcast'&&N&&N.ws===ws&&m.payload)hear(m.payload.payload||{})};
+ ws.onmessage=v=>{let m;try{m=JSON.parse(v.data)}catch(e){return}if(m.event==='phx_reply'&&m.ref===jr){clearTimeout(tm);if(m.payload?.status==='ok'){on=true;ok({ws,topic})}else no(new Error('refused'));return}if(m.event==='broadcast'&&N&&N.ws===ws&&m.payload)hear(m.payload.payload||{},m.topic)};
  ws.onerror=()=>{};ws.onclose=()=>{clearTimeout(tm);if(!on)no(new Error('closed'));else if(N&&N.ws===ws)relink()}})}
 function tell(k,d){if(N&&N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify({topic:N.topic,event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:'m',payload:{...d,k,s:N.pid}}}))}
-async function relink(){if(!N||N.fix)return;const n=N;n.fix=1;for(let i=0;i<8&&N===n;i++){await new Promise(r=>setTimeout(r,600+i*500));if(N!==n)return;try{const l=await link(n.code);if(N!==n){l.ws.close();return}Object.assign(n,l);n.fix=0;if(!n.host)tell('hi',{n:n.name});else share();return}catch(e){}}if(N===n)lost('The connection dropped.')}
+/* a guest's flying goes to the host alone, on a line of its own, so eight phones stay inside the message limit */
+const lineOf=p=>`realtime:flock2-up-${N.code}-${p}`,joinLine=p=>{if(N?.ws?.readyState===1){const j=String(++ref);N.ws.send(JSON.stringify({topic:lineOf(p),event:'phx_join',ref:j,join_ref:j,payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}}))}};
+const dropLine=p=>{if(N?.ws?.readyState===1)N.ws.send(JSON.stringify({topic:lineOf(p),event:'phx_leave',ref:String(++ref),payload:{}}))};
+function up(k,d){if(N&&N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify({topic:lineOf(N.pid),event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:'m',payload:{...d,k,s:N.pid}}}))}
+async function relink(){if(!N||N.fix)return;const n=N;n.fix=1;for(let i=0;i<8&&N===n;i++){await new Promise(r=>setTimeout(r,600+i*500));if(N!==n)return;try{const l=await link(n.code);if(N!==n){l.ws.close();return}Object.assign(n,l);n.fix=0;if(!n.host){joinLine(n.pid);tell('hi',{n:n.name,b:S.bird})}else{Object.keys(n.names).forEach(p=>p!==n.pid&&joinLine(p));share()}return}catch(e){}}if(N===n)lost('The connection dropped.')}
 const inClaude=()=>/claude/.test(location.hostname);
 async function enter(host){const name=clean($('nName').value),err=t=>$('err').textContent=t;if(!name){err('Enter your name first.');$('nName').focus();return}
  const L='ABCDEFGHJKLMNPQRSTUVWXYZ',code=host?Array.from({length:4},()=>L[Math.random()*L.length|0]).join(''):$('nCode').value.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){err('Room codes have four letters.');$('nCode').focus();return}
  S.name=name;save();err('Connecting...');$('nMake').disabled=$('nJoin').disabled=true;
- try{const l=await link(code),pid=Math.random().toString(36).slice(2,9);N={...l,code,pid,name,host,boss:host?pid:null,seat:[null,null,null,null],names:{},seen:{},mode:S.mode,live:false};err('');
-  if(host){N.seat[1]=pid;N.names[pid]=name;share();room()}else{tell('hi',{n:name});const n=N;setTimeout(()=>{if(N===n&&!n.boss){quit();err('No room with that code. Check it with whoever made the room.')}},4000)}}
+ try{const l=await link(code),pid=Math.random().toString(36).slice(2,9);N={...l,code,pid,name,host,boss:host?pid:null,seat:nil8(),bird:[...BD],names:{},seen:{},mode:S.mode,diff:S.diff,live:false};err('');
+  if(host){N.seat[0]=pid;if(okB(S.bird))N.bird[0]=S.bird;N.names[pid]=name;share();room()}else{joinLine(pid);tell('hi',{n:name,b:S.bird});const n=N;setTimeout(()=>{if(N===n&&!n.boss){quit();err('No room with that code. Check it with whoever made the room.')}},4000)}}
  catch(e){err(inClaude()?'Flying together only works on the hosted version of the game, not inside Claude.':'Couldn\'t connect. Check your internet and try again.')}
  $('nMake').disabled=$('nJoin').disabled=false}
-function share(){if(N&&N.host)tell('room',{seat:N.seat,names:N.names,mode:N.mode,live:N.live})}
+function share(){if(N&&N.host)tell('room',{seat:N.seat,bird:N.bird,names:N.names,mode:N.mode,diff:N.diff,live:N.live})}
 function seatOf(p){return N.seat.indexOf(p)}
-function hear(m){const p=m.s;if(!N||typeof p!=='string'||p.length>12)return;N.seen[p]=performance.now();
+const FI2=i=>[FL[i>>2],i&3];
+function hear(m,topic=''){const p=m.s;if(!N||typeof p!=='string'||p.length>12)return;N.seen[p]=performance.now();
+ if(N.host&&/-up-/.test(topic)&&!topic.endsWith('-'+p))return;
  if(N.host){
   if(m.k==='room'){if(!N.live&&seatOf(N.pid)>=0&&Object.keys(N.names).length===1&&p<N.pid){quit();$('err').textContent='That code was taken. Create the room again.'}return}
-  if(m.k==='hi'){const nm=clean(m.n)||'Guest';if(!N.names[p]){if(Object.keys(N.names).length>=4){tell('no',{to:p});return}N.names[p]=nm;const f=N.seat.indexOf(null);if(f>=0)N.seat[f]=p}share();room()}
-  else if(m.k==='sit'&&N.names[p]&&!N.live){const i=num(m.i,0,3,-1)|0;if(i>=0&&!N.seat[i]){N.seat=N.seat.map(q=>q===p?null:q);N.seat[i]=p;share();room()}}
-  else if(m.k==='mv'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p),d=m.d===1?1:m.d===-1?-1:0;if(i>=0&&i!==G.me&&d)place(G,i,d)}
+  if(m.k==='hi'){const nm=clean(m.n)||'Guest';if(!N.names[p]){if(Object.keys(N.names).length>=8){tell('no',{to:p});return}N.names[p]=nm;joinLine(p);const f=N.seat.indexOf(null);if(f>=0){N.seat[f]=p;if(okB(m.b))N.bird[f]=m.b}}share();room()}
+  else if(m.k==='sit'&&N.names[p]&&!N.live){sit(p,num(m.i,0,7,-1)|0)}
+  else if(m.k==='brd'&&N.names[p]&&!N.live&&okB(m.b)){const i=seatOf(p);if(i>=0){N.bird[i]=m.b;share();room()}}
+  else if(m.k==='mv'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p),d=m.d===1?1:m.d===-1?-1:0;if(i>=0&&p!==N.pid&&d){const [q,j]=FI2(i);place(q,j,d)}}
   else if(m.k==='bye')drop(p);
-  else if(m.k==='rep'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p);if(i>=0&&i!==G.me)applyReport(G,i,m.d,OB[i]=OB[i]||{})}
+  else if(m.k==='rep'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p);if(i>=0&&p!==N.pid){const [q,j]=FI2(i);applyReport(q,j,m.d,OB[i]=OB[i]||{})}}
   return}
- if(m.k==='room'&&(!N.boss||N.boss===p)){const first=!N.boss;N.boss=p;N.seat=[0,1,2,3].map(i=>typeof m.seat?.[i]==='string'?m.seat[i]:null);N.names={};for(const[k,v]of Object.entries(m.names||{}).slice(0,4))N.names[k]=clean(v);N.mode=m.mode==='hard'?'hard':'normal';N.live=!!m.live;if(first||$('race').hidden)room();return}
+ if(m.k==='room'&&(!N.boss||N.boss===p)){const first=!N.boss;N.boss=p;N.seat=nil8().map((_,i)=>typeof m.seat?.[i]==='string'?m.seat[i]:null);N.bird=nil8().map((_,i)=>okB(m.bird?.[i])||BD[i]);N.diff=SK[m.diff]?m.diff:'medium';N.names={};for(const[k,v]of Object.entries(m.names||{}).slice(0,8))N.names[k]=clean(v);N.mode=m.mode==='hard'?'hard':'normal';N.live=!!m.live;if(first||$('race').hidden)room();return}
+ if(m.k==='no'&&m.to===N.pid&&!N.boss){quit();$('err').textContent='That room is full.';return}
  if(p!==N.boss)return;
- if(m.k==='no'&&m.to===N.pid){quit();$('err').textContent='That room already has four people.'}
+ if(m.k==='no'&&m.to===N.pid){quit();$('err').textContent='That room is full.'}
  else if(m.k==='bye')lost(`${N.names[p]||'The host'} closed the room.`);
- else if(m.k==='go'&&Array.isArray(m.ids)){const me=m.ids.indexOf(N.pid);if(me<0)return;N.live=true;fly({host:false,me,ids:m.ids,seed:m.seed|0,tu:Object.fromEntries(Object.keys(T0).map(k=>[k,num(m.tu?.[k],.5,200,T0[k])])),order:m.order,mode:m.mode})}
- else if(m.k==='st'&&NG&&G&&!G.done){const now=performance.now()/1000,o=now-m.d?.[0];NG.off=NG.off===undefined||o<NG.off?o:NG.off+(o-NG.off)*.02;NG.last=now;if(cd<=0||m.d[0]>.5){if(cd>0)cd=0,$('count').textContent='';applySnap(G,m.d,clamp(o-NG.off,0,.4)+.05)}}
- else if(m.k==='rep'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p);if(i>=0&&i!==G.me)G.b[i].tx=num(m.d?.[1],-14,4,0)}
- else if(m.k==='end'&&NG&&G&&!G.done)applyOutcome(G,m.d)}
-function drop(p){if(!N.names[p])return;delete N.names[p];N.seat=N.seat.map(q=>q===p?null:q);if(NG&&G){const i=NG.ids.indexOf(p);if(i>=0){G.b[i].net=false;NG.ids[i]=null}}share();if($('race').hidden)room()}
-function fly(go){const people=go.ids.map(p=>p?clean(N.names[p])||'Guest':null),order=Array.isArray(go.order)&&go.order.length===4&&[0,1,2,3].every(i=>go.order.includes(i))?go.order:[1,0,2,3];
- $('net').hidden=true;begin({...go,people,order,end:o=>tell('end',{d:o})});NG.tick=0;NG.last=performance.now()/1000}
+ else if(m.k==='go'&&Array.isArray(m.ids)){const me=m.ids.indexOf(N.pid);if(me<0)return;N.live=true;fly({host:false,seat:me,ids:m.ids,bird:m.bird,diff:m.diff,seed:m.seed|0,tu:Object.fromEntries(Object.keys(T0).map(k=>[k,num(m.tu?.[k],.5,200,T0[k])])),mode:m.mode})}
+ else if(m.k==='st'&&NG&&G&&!G.done&&Array.isArray(m.d)){const now=performance.now()/1000,o=now-m.d?.[0];NG.off=NG.off===undefined||o<NG.off?o:NG.off+(o-NG.off)*.02;NG.last=now;if(cd<=0||m.d[1]?.[0]>.5){if(cd>0)cd=0,$('count').textContent='';const l=clamp(o-NG.off,0,.4)+.05;FL.forEach((q,f)=>applySnap(q,m.d[f+1],l))}}
+ else if(m.k==='end'&&NG&&G&&!G.done){FL.forEach((q,f)=>applyOutcome(q,m.d?.[f]));NG.win=m.w?1:0}}
+function sit(p,i){if(i<0||N.seat[i])return;const o=seatOf(p);if(o>=0){[N.bird[o],N.bird[i]]=[N.bird[i],N.bird[o]];N.seat[o]=null}N.seat[i]=p;share();room()}
+function drop(p){if(!N.names[p])return;delete N.names[p];N.seat=N.seat.map(q=>q===p?null:q);if(NG&&G){const i=NG.ids.indexOf(p);if(i>=0){const [q,j]=FI2(i);q.b[j].net=false;NG.ids[i]=null}}dropLine(p);share();if($('race').hidden)room()}
+function fly(go){const ids=nil8().map((_,i)=>go.ids[i]||null);$('net').hidden=true;$('pick').hidden=true;
+ begin({...go,ids,bird:nil8().map((_,i)=>okB(go.bird?.[i])||BD[i]),people:ids.map(p=>p?clean(N.names[p])||'Guest':null),end:(o,w)=>tell('end',{d:o,w})});NG.tick=0;NG.last=performance.now()/1000}
 function netFrame(t){ // returns true while this phone has to wait for the host
  const now=t/1000;if(!N)return false;
- if(NG.host){if(cd<=0&&!G.done&&now-NG.tick>.22){NG.tick=now;tell('st',{d:snap(G)})}
-  G.b.forEach((b,i)=>{const p=NG.ids[i];if(b.net&&p&&performance.now()-(N.seen[p]||0)>5000)b.net=false})}   // someone's phone went quiet: the computer flies their bird until they're back
- else{if(cd<=0&&!G.done&&(NG.now&&now-NG.tick>.08||now-NG.tick>.6)){NG.tick=now;NG.now=0;tell('rep',{d:report(G,C2)})}
+ if(NG.host){if(cd<=0&&!G.done&&now-NG.tick>.22){NG.tick=now;tell('st',{d:[r2(now),snap(FL[0]),snap(FL[1])]})}
+  FL.forEach((q,f)=>q.b.forEach((b,i)=>{const p=NG.ids[f*4+i];if(b.net&&p&&performance.now()-(N.seen[p]||0)>5000)b.net=false}))}   // someone's phone went quiet: the computer flies their bird until they're back
+ else{if(cd<=0&&!G.done&&(NG.now&&now-NG.tick>.08||now-NG.tick>.6)){NG.tick=now;NG.now=0;up('rep',{d:report(G,C2)})}
   const q=now-NG.last;if(!G.done&&cd<=0&&q>1.8){if(!NG.wait){NG.wait=1;$('count').innerHTML='<span style="font-size:30px;text-align:center;padding:0 20px"></span>';$('count').firstChild.textContent=`Waiting for ${N.names[N.boss]||'the host'}...`}if(q>20)lost('The host\'s phone stopped answering.');last=t;return true}
   if(NG.wait){NG.wait=0;$('count').textContent=''}}
  return false}
 function room(){if(!N)return;$('lobby').hidden=true;$('net').hidden=false;$('nIn').hidden=true;$('nRoom').hidden=false;$('code').textContent=N.code;const n=Object.keys(N.names).length;
  $('nMsg').textContent=N.live&&!N.host?'A flight is on. You\'ll join the next one.':n<2?'Share the code. You can also start with the computer.':`${n} people here`;
- $('seats').innerHTML=N.seat.map((p,i)=>`<button data-i="${i}" class="${p===N.pid?'me':''}" ${p&&p!==N.pid?'disabled style="opacity:1"':''}><canvas></canvas>${BN[i]}<small>${p===N.pid?'You':p?N.names[p]||'Guest':'Computer'}</small></button>`).join('');
- $('seats').querySelectorAll('canvas').forEach((q,i)=>{const [c]=fit(q);bird(c,28,27,12,BI[i],.12)});
- $('nMode').innerHTML=['normal','hard'].map(d=>`<button data-m="${d}" aria-pressed="${N.mode===d}" ${N.host?'':'disabled'}>${d==='hard'?'Hard':'Normal'}</button>`).join('');
+ const sd=(f)=>`<h3 style="--k:${f?RIV:YOU}">${f?'Second flock':'First flock'}</h3>`+[0,1,2,3].map(j=>{const i=f*4+j,p=N.seat[i],k=BIRDS[N.bird[i]];return `<button data-i="${i}" class="${p===N.pid?'me':''}" ${p&&p!==N.pid||N.live?'disabled style="opacity:1"':''}><canvas></canvas><span><b>${k.n}</b><small>${j?`Starts ${RANK[j]}`:'Leads first'}. ${CATS[k.c]}</small></span><small>${p===N.pid?'You<br>Change':p?N.names[p]||'Guest':'Computer'}</small></button>`}).join('');
+ $('seats').innerHTML=sd(0)+sd(1);$('seats').querySelectorAll('canvas').forEach((q,i)=>{const [c]=fit(q);bird(c,28,27,12,N.bird[i],.12)});
+ const segs=(a,on,t)=>a.map(d=>`<button data-m="${d}" aria-pressed="${on===d}" ${N.host?'':'disabled'}>${t[d]}</button>`).join('');$('nMode').innerHTML=segs(['normal','hard'],N.mode,{normal:'Normal',hard:'Hard'});$('nDiff').innerHTML=segs(['easy','medium','hard'],N.diff,DN);$('nRiv').hidden=[0,1].every(f=>N.seat.slice(f*4,f*4+4).some(Boolean));
  $('nGo').disabled=!N.host;$('nGo').textContent=N.host?'Start the flight':`Waiting for ${N.names[N.boss]||'the host'} to start`}
 function toRoom(){cancelAnimationFrame(run);NG=null;$('race').hidden=true;if(!N){home();return}if(N.host)N.live=false,share();else N.live=false;room()}
 function quit(){const n=N;if(!n)return;tell('bye',{});N=null;setTimeout(()=>{try{n.ws.close()}catch(e){}},150);$('nIn').hidden=false;$('nRoom').hidden=true}
 function leaveRoom(){quit();NG=null;cancelAnimationFrame(run);$('race').hidden=true;home()}
 function lost(t){const n=N;N=null;try{n.ws.close()}catch(e){}cancelAnimationFrame(run);NG=null;$('race').hidden=true;$('lobby').hidden=true;$('net').hidden=false;$('nIn').hidden=false;$('nRoom').hidden=true;$('err').textContent=t}
-$('tog').onclick=()=>{$('lobby').hidden=true;$('net').hidden=false;$('nName').value=S.name;$('net').scrollTop=0};
+$('tog').onclick=()=>S.tut?meet():learn('together');
+function meet(){$('lobby').hidden=true;$('net').hidden=false;$('nIn').hidden=false;$('nRoom').hidden=true;$('nName').value=S.name;$('net').scrollTop=0}
 $('nBack').onclick=()=>{quit();$('net').hidden=true;home()};$('nMake').onclick=()=>enter(true);$('nJoin').onclick=()=>enter(false);
-$('seats').onclick=e=>{const b=e.target.closest('button');if(!b||!N)return;const i=+b.dataset.i;if(N.seat[i])return;if(N.host){N.seat=N.seat.map(q=>q===N.pid?null:q);N.seat[i]=N.pid;share();room()}else tell('sit',{i})};
+$('seats').onclick=e=>{const b=e.target.closest('button');if(!b||!N||N.live)return;const i=+b.dataset.i;if(N.seat[i]===N.pid){choose(N.bird[i],id=>{S.bird=id;save();if(!N)return;if(N.host){N.bird[seatOf(N.pid)]=id;share();room()}else tell('brd',{b:id})});return}if(N.seat[i])return;if(N.host)sit(N.pid,i);else tell('sit',{i})};
+$('nDiff').onclick=e=>{const b=e.target.closest('button');if(b&&N?.host){N.diff=b.dataset.m;share();room()}};
 $('nMode').onclick=e=>{const b=e.target.closest('button');if(b&&N?.host){N.mode=b.dataset.m;share();room()}};
-$('nGo').onclick=()=>{if(!N?.host)return;const ids=[...N.seat],ppl=[0,1,2,3].filter(i=>ids[i]),cpu=[0,1,2,3].filter(i=>!ids[i]),me=ids.indexOf(N.pid),line=[...ppl.sort((a,b)=>(b===me)-(a===me)),...cpu],order=[0,1,2,3].map(i=>line.indexOf(i)),go={ids,seed:Math.random()*1e9|0,tu:S.tu,order,mode:N.mode};N.live=true;tell('go',go);share();fly({...go,host:true,me})};
+$('nGo').onclick=()=>{if(!N?.host)return;const go={ids:[...N.seat],bird:[...N.bird],seed:Math.random()*1e9|0,tu:S.tu,mode:N.mode,diff:N.diff};N.live=true;tell('go',go);share();fly({...go,host:true,seat:seatOf(N.pid)})};
 setInterval(()=>{if(!N)return;if(N.ws.readyState===1)N.ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}))},25000);
-setInterval(()=>{if(!N||NG)return;if(N.host){for(const p of Object.keys(N.names))if(p!==N.pid&&performance.now()-(N.seen[p]||0)>16000)drop(p);share()}else if(N.boss)tell('hi',{n:N.name})},5000);
+setInterval(()=>{if(!N||NG)return;if(N.host){for(const p of Object.keys(N.names))if(p!==N.pid&&performance.now()-(N.seen[p]||0)>16000)drop(p);share()}else if(N.boss)tell('hi',{n:N.name,b:S.bird})},5000);
 addEventListener('pagehide',()=>{if(N)tell('bye',{})});
-$('start').onclick=()=>begin();const modes=()=>{$('mode').innerHTML=['normal','hard'].map(d=>`<button data-m="${d}" aria-pressed="${S.mode===d}">${d==='hard'?'Hard':'Normal'}</button>`).join('');$('modeT').textContent=S.mode==='hard'?'No ring, stamina, names of weather or shapes. The leader reads the sky.':'The leader sees what\'s ahead and the shape that suits it.'};$('mode').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.m;save();modes()}};modes();
+const CC={sprint:'#ffc7b0',work:'#ffe08a',climb:'#d9c9ea',glide:'#b5dfe0'},TIP={sprint:'Fast in front, quick to tire. Best on a tailwind.',work:'Everyone behind them recovers faster. Best into a headwind.',climb:'Strongest in front through storms.',glide:'Can stay in front the longest. Best in warm air.'},DN={easy:'Slow',medium:'Even',hard:'Fast'};
+const pct=(v,a,b)=>Math.round(clamp((v-a)/(b-a),.08,1)*100)+'%',bars=k=>`<span class="bars">Speed<i style="--w:${pct(k.v,.975,1.027)}"></i>Stamina<i style="--w:${pct(1.45-k.burn,0,.8)}"></i>Shelter<i style="--w:${pct(k.help,.75,1.4)}"></i></span>`;
+const thumbs=el=>el.querySelectorAll('canvas').forEach(q=>{const [c]=fit(q);bird(c,27,27,13,q.dataset.b,.12)});
+function choose(now,cb){$('pick').hidden=false;$('pick').scrollTop=0;$('roster').innerHTML=Object.keys(CC).map(c=>`<section style="--c:${CC[c]}"><h3>${CATS[c]}s</h3><p>${TIP[c]}</p><div>${Object.keys(BIRDS).filter(i=>BIRDS[i].c===c).map(id=>{const k=BIRDS[id];return `<button data-id="${id}" aria-pressed="${now===id}"><canvas data-b="${id}"></canvas>${k.n}${k.x?'<span class="xp">Expert</span>':''}<small>${k.d}</small>${bars(k)}</button>`}).join('')}</div></section>`).join('');thumbs($('roster'));
+ $('roster').onclick=e=>{const b=e.target.closest('button');if(b){$('pick').hidden=true;cb(b.dataset.id)}}}
+$('pickX').onclick=()=>$('pick').hidden=true;
+function lobby(){$('slots').innerHTML=S.line.map((id,i)=>`<div class="slot"><div class="pos">${RANK[i]}${S.you===i?'<span class="you" style="margin:3px 0 0">You</span>':''}</div><button class="pick" style="--c:${CC[BIRDS[id].c]}" data-s="${i}"><canvas data-b="${id}"></canvas><span>${BIRDS[id].n}<small>${CATS[BIRDS[id].c]}</small></span></button><button data-up="${i}" aria-label="Move ${BIRDS[id].n} forward" ${i?'':'disabled'}>&#9650;</button><button data-dn="${i}" aria-label="Move ${BIRDS[id].n} back" ${i<3?'':'disabled'}>&#9660;</button></div>`).join('')+`<div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:12px">${S.line.map((id,i)=>`<button data-y="${i}" aria-pressed="${S.you===i}" style="font-size:16px;padding:2px;line-height:1.05">${BIRDS[id].n}</button>`).join('')}</div><p style="font-size:15px;margin-top:4px">Which bird do you fly?</p>`;thumbs($('slots'));
+ $('diff').innerHTML=Object.keys(DN).map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${DN[d]}</button>`).join('');save()}
+$('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.y)S.you=+d.y;else if(d.s){const i=+d.s;choose(S.line[i],id=>{S.line[i]=id;lobby()});return}else{const i=+(d.up??d.dn),j=d.up?i-1:i+1;[S.line[i],S.line[j]]=[S.line[j],S.line[i]];if(S.you===i)S.you=j;else if(S.you===j)S.you=i}lobby()};
+$('diff').onclick=e=>{const b=e.target.closest('button');if(b){S.diff=b.dataset.d;lobby()}};lobby();
+$('start').onclick=()=>S.tut?begin():learn('solo');$('tut').onclick=()=>learn('solo');const modes=()=>{$('mode').innerHTML=['normal','hard'].map(d=>`<button data-m="${d}" aria-pressed="${S.mode===d}">${d==='hard'?'Hard':'Normal'}</button>`).join('');$('modeT').textContent=S.mode==='hard'?'No ring, stamina, names of weather or shapes. The leader reads the sky.':'The leader sees what\'s ahead and the shape that suits it.'};$('mode').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.m;save();modes()}};modes();
 tunes();['Line','Pairs','Flying V'].forEach((k,i)=>shape(document.querySelectorAll('#shapes canvas')[i],k));requestAnimationFrame(hero);
 }
 </script></body></html>
