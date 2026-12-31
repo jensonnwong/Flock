@@ -56,7 +56,7 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 <div id="safe"></div>
 <div id="lobby"><main>
 <h1>Flock</h1>
-<p>Test 12. Four birds, one long flight. Beat the other flock and get everyone home.</p>
+<p>Test 12.1. Four birds, one long flight. Beat the other flock and get everyone home.</p>
 <canvas id="hero" role="img" aria-label="Your four birds in a line at dusk"></canvas>
 <section class="sheet" id="tip" hidden><h2>Want the whole screen?</h2><p>iPhones only hide the browser bar for apps on the Home Screen. Tap <b style="font:inherit;font-weight:700">Share</b>, then <b style="font:inherit;font-weight:700">Add to Home Screen</b>, and open Flock from there.</p><button id="tipX" style="background:#ffe1bf;padding:0 16px;margin-top:8px">Got it</button></section>
 <section class="sheet"><h2>Your flock</h2><p>Choose from 12 birds. The arrows change who starts where.</p><div id="slots"></div></section>
@@ -82,7 +82,7 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 <div id="pick" hidden><div class="sheet"><h2 id="rosterT">Pick from 12 birds</h2><p>Expert birds are stronger, with less room for error on the beat.</p><div id="roster"></div><button id="pickX" style="width:100%;background:#ffe1bf;margin-top:12px">Cancel</button></div></div>
 <style>
 #net{position:fixed;inset:0;overflow:auto;background:linear-gradient(#17687c,#e9996a 60%,#ffd3a1)}
-#net>div{max-width:560px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}#nGo{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:1;box-shadow:0 0 0 6px var(--pale)}#spots h3{font-size:22px;line-height:1.1;margin-top:12px;display:flex;align-items:center;gap:8px}#spots h3::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--k)}#spots .pick:disabled{opacity:1}#spots .mine .pick{outline:3px solid var(--coral)}.lk{color:#b32a18;font-weight:600!important;text-decoration:underline}
+#net>div{max-width:560px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}#nGo{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:1;box-shadow:0 0 0 6px var(--pale)}#net #nGo:disabled{opacity:1;background:#e6c3b4;color:#5a3a33}#spots h3{font-size:22px;line-height:1.1;margin-top:12px;display:flex;align-items:center;gap:8px}#spots h3::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--k)}#spots .pick:disabled{opacity:1}#spots .mine .pick{outline:3px solid var(--coral)}.lk{color:#b32a18;font-weight:600!important;text-decoration:underline}
 #net h1{font-size:40px;line-height:1.05;color:#fff;font-weight:800}#net .sub{color:#fff;margin:6px 0 14px}
 #net label{font-weight:600;display:block;margin-top:10px}
 #net input{width:100%;height:52px;border:2px solid var(--line);border-radius:10px;padding:0 14px;font:600 20px Barlow,sans-serif;background:#fff;color:var(--ink);margin-top:4px}
@@ -606,8 +606,8 @@ function hear(m,topic=''){const p=m.s;if(!N||typeof p!=='string'||p.length>12)re
   if(m.k==='room'){if(!N.live&&seatOf(N.pid)>=0&&Object.keys(N.names).length===1&&p<N.pid){quit();$('err').textContent='That code was taken. Create the room again.'}return}
   if(m.k==='hi'){const nm=clean(m.n)||'Guest';if(!N.names[p]){if(Object.keys(N.names).length>=8){tell('no',{to:p});return}N.names[p]=nm;joinLine(p);const f=N.seat.indexOf(null);if(f>=0){N.seat[f]=p;if(okB(m.b))N.bird[f]=m.b}}share();room()}
   else if(m.k==='sit'&&N.names[p]&&!N.live){sit(p,num(m.i,0,7,-1)|0)}
-  else if(m.k==='ord'&&N.names[p]&&!N.live&&(m.d===1||m.d===-1))shift(seatOf(p),m.d)
-  else if(m.k==='brd'&&N.names[p]&&!N.live&&okB(m.b)){const i=seatOf(p);if(i>=0){N.bird[i]=m.b;share();room()}}
+  else if(m.k==='ord'&&N.names[p]&&!N.live&&(m.d===1||m.d===-1)){const i=num(m.i,0,7,-1)|0;if(theirs(p,i)){if(i>>2===i+m.d>>2)shift(i,m.d)}else shift(seatOf(p),m.d)}
+  else if(m.k==='brd'&&N.names[p]&&!N.live&&okB(m.b)){const j=num(m.i,0,7,-1)|0,i=theirs(p,j)?j:Number.isFinite(m.i)?-1:seatOf(p);if(i>=0){N.bird[i]=m.b;share();room()}}
   else if(m.k==='mv'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p),d=m.d===1?1:m.d===-1?-1:0;if(i>=0&&p!==N.pid&&d){const [q,j]=FI2(i);place(q,j,d)}}
   else if(m.k==='bye')drop(p);
   else if(m.k==='rep'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p);if(i>=0&&p!==N.pid){const [q,j]=FI2(i);applyReport(q,j,m.d,OB[i]=OB[i]||{})}}
@@ -620,6 +620,7 @@ function hear(m,topic=''){const p=m.s;if(!N||typeof p!=='string'||p.length>12)re
  else if(m.k==='go'&&Array.isArray(m.ids)){const me=m.ids.indexOf(N.pid);if(me<0)return;N.live=true;fly({host:false,seat:me,ids:m.ids,bird:m.bird,diff:m.diff,seed:m.seed|0,tu:Object.fromEntries(Object.keys(T0).map(k=>[k,num(m.tu?.[k],.5,200,T0[k])])),mode:m.mode})}
  else if(m.k==='st'&&NG&&G&&!G.done&&Array.isArray(m.d)){const now=performance.now()/1000,o=now-m.d?.[0];NG.off=NG.off===undefined||o<NG.off?o:NG.off+(o-NG.off)*.02;NG.last=now;if(cd<=0||m.d[1]?.[0]>.5){if(cd>0)cd=0,$('count').textContent='';const l=clamp(o-NG.off,0,.4)+.05;FL.forEach((q,f)=>applySnap(q,m.d[f+1],l))}}
  else if(m.k==='end'&&NG&&G&&!G.done){FL.forEach((q,f)=>applyOutcome(q,m.d?.[f]));NG.win=m.w?1:0}}
+const theirs=(p,i)=>i>=0&&i<8&&!N.seat[i]&&seatOf(p)>=0&&i>>2===seatOf(p)>>2;   // a computer spot in this player's own flock
 function shift(i,d){const j=i+d;if(i<0||j<0||j>7||N.live)return;for(const a of[N.seat,N.bird])[a[i],a[j]]=[a[j],a[i]];share();room()}
 function sit(p,i){if(i<0||N.seat[i])return;const o=seatOf(p);if(o>=0){[N.bird[o],N.bird[i]]=[N.bird[i],N.bird[o]];N.seat[o]=null}N.seat[i]=p;share();room()}
 function drop(p){if(!N.names[p])return;delete N.names[p];N.seat=N.seat.map(q=>q===p?null:q);if(NG&&G){const i=NG.ids.indexOf(p);if(i>=0){const [q,j]=FI2(i);q.b[j].net=false;NG.ids[i]=null}}dropLine(p);share();if($('race').hidden)room()}
@@ -635,8 +636,8 @@ function netFrame(t){ // returns true while this phone has to wait for the host
  return false}
 function room(){if(!N)return;$('lobby').hidden=true;$('net').hidden=false;$('nIn').hidden=true;$('nRoom').hidden=false;$('code').textContent=N.code;const n=Object.keys(N.names).length;
  $('nMsg').textContent=N.live&&!N.host?'A flight is on. You\'ll join the next one.':n<2?'Share the code. You can also start with the computer.':`${n} people here`;
- $('nTip').textContent=N.host?'Use the arrows to set the order for anyone. The computer flies open spots.':'Use the arrows to move yourself. The computer flies open spots.';
- const row=i=>{const p=N.seat[i],me=p===N.pid,k=BIRDS[N.bird[i]],may=(N.host||me)&&!N.live,nm=me?'You':p?N.names[p]||'Guest':'Computer';return `<div class="slot ${me?'mine':''}"><div class="pos">${RANK[i%4]}</div><button class="pick" style="--c:${CC[k.c]}" data-i="${i}" ${p&&!me||N.live?'disabled':''}><canvas data-b="${N.bird[i]}"></canvas><span>${nm}<small>${k.n}, ${CATS[k.c].toLowerCase()}</small>${N.live||p&&!me?'':`<small class="lk">${me?'Change bird':'Move here'}</small>`}</span></button><button data-mv="-1" data-at="${i}" aria-label="Move ${nm} up" ${may&&i>0?'':'disabled'}>&#9650;</button><button data-mv="1" data-at="${i}" aria-label="Move ${nm} down" ${may&&i<7?'':'disabled'}>&#9660;</button></div>`};
+ $('nTip').textContent='The computer flies open spots. Pick birds and set the order for your own flock.';
+ const row=i=>{const p=N.seat[i],me=p===N.pid,k=BIRDS[N.bird[i]],ours=!p&&i>>2===seatOf(N.pid)>>2,may=(N.host||me||ours)&&!N.live,nm=me?'You':p?N.names[p]||'Guest':'Computer';return `<div class="slot ${me?'mine':''}"><div class="pos">${RANK[i%4]}</div><button class="pick" style="--c:${CC[k.c]}" data-i="${i}" ${p&&!me||N.live?'disabled':''}><canvas data-b="${N.bird[i]}"></canvas><span>${nm}<small>${k.n}, ${CATS[k.c].toLowerCase()}</small>${N.live||p&&!me?'':`<small class="lk">${me||ours?'Change bird':'Move here'}</small>`}</span></button><button data-mv="-1" data-at="${i}" aria-label="Move ${nm} up" ${may&&i>0&&(N.host||me||i%4)?'':'disabled'}>&#9650;</button><button data-mv="1" data-at="${i}" aria-label="Move ${nm} down" ${may&&i<7&&(N.host||me||i%4<3)?'':'disabled'}>&#9660;</button></div>`};
  $('spots').innerHTML=[0,1].map(f=>`<h3 style="--k:${f?RIV:YOU}">${f?'Second flock':'First flock'}</h3>`+[0,1,2,3].map(j=>row(f*4+j)).join('')).join('');thumbs($('spots'));
  const segs=(a,on,t)=>a.map(d=>`<button data-m="${d}" aria-pressed="${on===d}" ${N.host?'':'disabled'}>${t[d]}</button>`).join('');$('nMode').innerHTML=segs(['normal','hard'],N.mode,{normal:'Normal',hard:'Hard'});$('nDiff').innerHTML=segs(['easy','medium','hard'],N.diff,DN);$('nRiv').hidden=[0,1].every(f=>N.seat.slice(f*4,f*4+4).some(Boolean));
  $('nGo').disabled=!N.host;$('nGo').textContent=N.host?'Start the flight':`Waiting for ${N.names[N.boss]||'the host'} to start`}
@@ -647,7 +648,8 @@ function lost(t){const n=N;N=null;try{n.ws.close()}catch(e){}cancelAnimationFram
 $('tog').onclick=()=>S.tut?meet():learn('together');
 function meet(){$('lobby').hidden=true;$('net').hidden=false;$('nIn').hidden=false;$('nRoom').hidden=true;$('nName').value=S.name;$('net').scrollTop=0}
 $('nBack').onclick=()=>{quit();$('net').hidden=true;home()};$('nMake').onclick=()=>enter(true);$('nJoin').onclick=()=>enter(false);
-$('spots').onclick=e=>{const b=e.target.closest('button');if(!b||!N||N.live)return;if(b.dataset.mv){const i=+b.dataset.at,d=+b.dataset.mv;if(N.host)shift(i,d);else tell('ord',{d});return}const i=+b.dataset.i;if(N.seat[i]===N.pid){choose(N.bird[i],id=>{S.bird=id;save();if(!N)return;if(N.host){N.bird[seatOf(N.pid)]=id;share();room()}else tell('brd',{b:id})});return}if(N.seat[i])return;if(N.host)sit(N.pid,i);else tell('sit',{i})};
+$('spots').onclick=e=>{const b=e.target.closest('button');if(!b||!N||N.live)return;if(b.dataset.mv){const i=+b.dataset.at,d=+b.dataset.mv;if(N.host)shift(i,d);else tell('ord',{d,i});return}const i=+b.dataset.i;if(N.seat[i]===N.pid){choose(N.bird[i],id=>{S.bird=id;save();if(!N)return;if(N.host){N.bird[seatOf(N.pid)]=id;share();room()}else tell('brd',{b:id})});return}
+ if(theirs(N.pid,i)){choose(N.bird[i],id=>{if(!N||N.live)return;if(!N.host)tell('brd',{b:id,i});else if(theirs(N.pid,i)){N.bird[i]=id;share();room()}});return}if(N.seat[i])return;if(N.host)sit(N.pid,i);else tell('sit',{i})};
 $('nDiff').onclick=e=>{const b=e.target.closest('button');if(b&&N?.host){N.diff=b.dataset.m;share();room()}};
 $('nMode').onclick=e=>{const b=e.target.closest('button');if(b&&N?.host){N.mode=b.dataset.m;share();room()}};
 $('nGo').onclick=()=>{if(!N?.host)return;const go={ids:[...N.seat],bird:[...N.bird],seed:Math.random()*1e9|0,tu:{...S.tu,warn:N.seat.filter(Boolean).length>1?Math.max(S.tu.warn,13):S.tu.warn},mode:N.mode,diff:N.diff};N.live=true;tell('go',go);share();fly({...go,host:true,seat:seatOf(N.pid)})};
