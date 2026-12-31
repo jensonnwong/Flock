@@ -51,9 +51,9 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 </style>
 <div id="lobby"><main>
 <h1>Flock</h1>
-<p>Test 10. Four birds, one long flight. Beat the other flock and get everyone home.</p>
+<p>Test 11. Four birds, one long flight. Beat the other flock and get everyone home.</p>
 <canvas id="hero" role="img" aria-label="Your four birds in a line at dusk"></canvas>
-<section class="sheet"><h2>Your flock</h2><p>Tap a bird to change it. The arrows change who starts where.</p><div id="slots"></div></section>
+<section class="sheet"><h2>Your flock</h2><p>Choose from 12 birds. The arrows change who starts where.</p><div id="slots"></div></section>
 <section class="sheet"><h2>Rival flock</h2><div class="seg three" id="diff"></div></section>
 <section class="sheet"><h2>Mode</h2><div class="seg" id="mode"></div><p id="modeT" style="margin-top:8px"></p></section>
 <section class="sheet"><h2>How to fly</h2><button id="tut" style="background:#ffe1bf;padding:0 16px;margin:8px 0 4px">Play the tutorial</button><div class="how">
@@ -72,7 +72,7 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 <div><canvas></canvas><p><b>Flying V</b>Leader in the middle, one bird behind, one high and one low. Rides a tailwind and warm air.</p></div></div></section>
 <section class="sheet"><details><summary>Tune the feel</summary><p>All timing is in beats. In a room, the host's settings count.</p><div id="tunes"></div><button id="reset" style="background:#ffe1bf;padding:0 16px;margin-top:8px">Reset to default</button></details></section>
 </main><div id="go"><button id="start">Fly solo</button><button id="tog">Fly together</button></div></div>
-<div id="pick" hidden><div class="sheet"><h2 id="rosterT">Pick a bird</h2><p>Expert birds are stronger, with less room for error on the beat.</p><div id="roster"></div><button id="pickX" style="width:100%;background:#ffe1bf;margin-top:12px">Cancel</button></div></div>
+<div id="pick" hidden><div class="sheet"><h2 id="rosterT">Pick from 12 birds</h2><p>Expert birds are stronger, with less room for error on the beat.</p><div id="roster"></div><button id="pickX" style="width:100%;background:#ffe1bf;margin-top:12px">Cancel</button></div></div>
 <style>
 #net{position:fixed;inset:0;overflow:auto;background:linear-gradient(#17687c,#e9996a 60%,#ffd3a1)}
 #net>div{max-width:560px;margin:auto;padding:22px 16px 40px}
@@ -589,7 +589,7 @@ function netFrame(t){ // returns true while this phone has to wait for the host
  return false}
 function room(){if(!N)return;$('lobby').hidden=true;$('net').hidden=false;$('nIn').hidden=true;$('nRoom').hidden=false;$('code').textContent=N.code;const n=Object.keys(N.names).length;
  $('nMsg').textContent=N.live&&!N.host?'A flight is on. You\'ll join the next one.':n<2?'Share the code. You can also start with the computer.':`${n} people here`;
- const sd=(f)=>`<h3 style="--k:${f?RIV:YOU}">${f?'Second flock':'First flock'}</h3>`+[0,1,2,3].map(j=>{const i=f*4+j,p=N.seat[i],k=BIRDS[N.bird[i]];return `<button data-i="${i}" class="${p===N.pid?'me':''}" ${p&&p!==N.pid||N.live?'disabled style="opacity:1"':''}><canvas></canvas><span><b>${k.n}</b><small>${j?`Starts ${RANK[j]}`:'Leads first'}. ${CATS[k.c]}</small></span><small>${p===N.pid?'You<br>Change':p?N.names[p]||'Guest':'Computer'}</small></button>`}).join('');
+ const sd=(f)=>`<h3 style="--k:${f?RIV:YOU}">${f?'Second flock':'First flock'}</h3>`+[0,1,2,3].map(j=>{const i=f*4+j,p=N.seat[i],k=BIRDS[N.bird[i]];return `<button data-i="${i}" class="${p===N.pid?'me':''}" ${p&&p!==N.pid||N.live?'disabled style="opacity:1"':''}><canvas></canvas><span><b>${k.n}</b><small>${j?`Starts ${RANK[j]}`:'Leads first'}. ${CATS[k.c]}</small></span><small>${p===N.pid?'You<br>Change bird':p?N.names[p]||'Guest':'Computer'}</small></button>`}).join('');
  $('seats').innerHTML=sd(0)+sd(1);$('seats').querySelectorAll('canvas').forEach((q,i)=>{const [c]=fit(q);bird(c,28,27,12,N.bird[i],.12)});
  const segs=(a,on,t)=>a.map(d=>`<button data-m="${d}" aria-pressed="${on===d}" ${N.host?'':'disabled'}>${t[d]}</button>`).join('');$('nMode').innerHTML=segs(['normal','hard'],N.mode,{normal:'Normal',hard:'Hard'});$('nDiff').innerHTML=segs(['easy','medium','hard'],N.diff,DN);$('nRiv').hidden=[0,1].every(f=>N.seat.slice(f*4,f*4+4).some(Boolean));
  $('nGo').disabled=!N.host;$('nGo').textContent=N.host?'Start the flight':`Waiting for ${N.names[N.boss]||'the host'} to start`}
@@ -613,7 +613,7 @@ const thumbs=el=>el.querySelectorAll('canvas').forEach(q=>{const [c]=fit(q);bird
 function choose(now,cb){$('pick').hidden=false;$('pick').scrollTop=0;$('roster').innerHTML=Object.keys(CC).map(c=>`<section style="--c:${CC[c]}"><h3>${CATS[c]}s</h3><p>${TIP[c]}</p><div>${Object.keys(BIRDS).filter(i=>BIRDS[i].c===c).map(id=>{const k=BIRDS[id];return `<button data-id="${id}" aria-pressed="${now===id}"><canvas data-b="${id}"></canvas>${k.n}${k.x?'<span class="xp">Expert</span>':''}<small>${k.d}</small>${bars(k)}</button>`}).join('')}</div></section>`).join('');thumbs($('roster'));
  $('roster').onclick=e=>{const b=e.target.closest('button');if(b){$('pick').hidden=true;cb(b.dataset.id)}}}
 $('pickX').onclick=()=>$('pick').hidden=true;
-function lobby(){$('slots').innerHTML=S.line.map((id,i)=>`<div class="slot"><div class="pos">${RANK[i]}${S.you===i?'<span class="you" style="margin:3px 0 0">You</span>':''}</div><button class="pick" style="--c:${CC[BIRDS[id].c]}" data-s="${i}"><canvas data-b="${id}"></canvas><span>${BIRDS[id].n}<small>${CATS[BIRDS[id].c]}</small></span></button><button data-up="${i}" aria-label="Move ${BIRDS[id].n} forward" ${i?'':'disabled'}>&#9650;</button><button data-dn="${i}" aria-label="Move ${BIRDS[id].n} back" ${i<3?'':'disabled'}>&#9660;</button></div>`).join('')+`<div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:12px">${S.line.map((id,i)=>`<button data-y="${i}" aria-pressed="${S.you===i}" style="font-size:16px;padding:2px;line-height:1.05">${BIRDS[id].n}</button>`).join('')}</div><p style="font-size:15px;margin-top:4px">Which bird do you fly?</p>`;thumbs($('slots'));
+function lobby(){$('slots').innerHTML=S.line.map((id,i)=>`<div class="slot"><div class="pos">${RANK[i]}${S.you===i?'<span class="you" style="margin:3px 0 0">You</span>':''}</div><button class="pick" style="--c:${CC[BIRDS[id].c]}" data-s="${i}"><canvas data-b="${id}"></canvas><span>${BIRDS[id].n}<small>${CATS[BIRDS[id].c]}</small><small style="color:#b32a18;font-weight:600;text-decoration:underline">Change bird</small></span></button><button data-up="${i}" aria-label="Move ${BIRDS[id].n} forward" ${i?'':'disabled'}>&#9650;</button><button data-dn="${i}" aria-label="Move ${BIRDS[id].n} back" ${i<3?'':'disabled'}>&#9660;</button></div>`).join('')+`<p style="font-weight:600;margin-top:12px">Which one do you fly?</p><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:4px">${S.line.map((id,i)=>`<button data-y="${i}" aria-pressed="${S.you===i}" style="font-size:16px;padding:2px;line-height:1.05">${BIRDS[id].n}</button>`).join('')}</div>`;thumbs($('slots'));
  $('diff').innerHTML=Object.keys(DN).map(d=>`<button data-d="${d}" aria-pressed="${S.diff===d}">${DN[d]}</button>`).join('');save()}
 $('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.y)S.you=+d.y;else if(d.s){const i=+d.s;choose(S.line[i],id=>{S.line[i]=id;lobby()});return}else{const i=+(d.up??d.dn),j=d.up?i-1:i+1;[S.line[i],S.line[j]]=[S.line[j],S.line[i]];if(S.you===i)S.you=j;else if(S.you===j)S.you=i}lobby()};
 $('diff').onclick=e=>{const b=e.target.closest('button');if(b){S.diff=b.dataset.d;lobby()}};lobby();
