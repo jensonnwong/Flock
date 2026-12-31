@@ -56,7 +56,7 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 <div id="safe"></div>
 <div id="lobby"><main>
 <h1>Flock</h1>
-<p>Test 12.1. Four birds, one long flight. Beat the other flock and get everyone home.</p>
+<p>Test 17. Four birds, one long flight. Beat the other flock and get everyone home.</p>
 <canvas id="hero" role="img" aria-label="Your four birds in a line at dusk"></canvas>
 <section class="sheet" id="tip" hidden><h2>Want the whole screen?</h2><p>iPhones only hide the browser bar for apps on the Home Screen. Tap <b style="font:inherit;font-weight:700">Share</b>, then <b style="font:inherit;font-weight:700">Add to Home Screen</b>, and open Flock from there.</p><button id="tipX" style="background:#ffe1bf;padding:0 16px;margin-top:8px">Got it</button></section>
 <section class="sheet"><h2>Your flock</h2><p>Choose from 12 birds. The arrows change who starts where.</p><div id="slots"></div></section>
@@ -66,17 +66,21 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 <b>Tap</b><span>Flap on the beat. The ring closes on your bird when it's time.</span>
 <b>Swipe twice</b><span>Move up or down one height. The first swipe is a signal, the second one moves you. Swipes count as flaps, so keep the rhythm.</span>
 <b>Swipe left or right</b><span>Move up or drop back one place. Nobody can take the front: when the leader swipes left, they go to the back and everyone moves up.</span>
-<b>Rest</b><span>The leader burns stamina fast. Behind a teammate at your own height you recover: a little in 2nd, more in 3rd, most in 4th. In a Flying V the outside birds rest too. A green arrow by your bar means it's filling, red means it's draining, and two arrows mean fast.</span>
+<b>Rest</b><span>The leader burns stamina fast. Behind a teammate at your own height you recover: a little in 2nd, more in 3rd, most in 4th. A green arrow by your bar means it's filling, red means it's draining, and two arrows mean fast.</span>
 <b>Perfect flaps</b><span>Perfect gives you stamina back, and Good gives a little. If you're flying alone, they slow the drain instead.</span>
-<b>Set the pace</b><span>When you lead, your taps make the beat and everyone behind matches it. Faster is quicker but burns stamina. Push into a headwind, ease off on a tailwind or in warm air. The bright part of the gauge shows a good pace.</span>
+<b>Set the pace</b><span>When you lead, your taps make the beat and everyone behind matches it. Faster is quicker but burns stamina. The bright part of the gauge shows a good pace.</span>
 <b>Worn out</b><span>Let your bar run nearly empty and it stays red until you're back to 40%. You recover more slowly, and if you're leading you slow everyone down. Swap leaders at around a third.</span>
 <b>Surge</b><span>The line through your flock fills as everyone flaps on the beat. It turns yellow, then blue. When it's full, the whole flock surges.</span>
 <b>The right leader</b><span>Climbers lead best through storms, workhorses into a headwind, sprinters on a tailwind and gliders in warm air.</span>
-<b>The leader sees</b><span>Only the bird in front can see what's coming. Their card gives them the words to say, and outlines show where each bird should go. Flying together, say it out loud and everyone else listens. Flying solo, your first swipe tips off the flock.</span></div></section>
-<section class="sheet"><h2>Three shapes</h2><div id="shapes">
-<div><canvas></canvas><p><b>Line</b>Everyone at one height. Shelter from a headwind.</p></div>
-<div><canvas></canvas><p><b>Pairs</b>Two and two. Slips through gaps in a storm.</p></div>
-<div><canvas></canvas><p><b>Flying V</b>Leader in the middle, one bird behind, one high and one low. Rides a tailwind and warm air.</p></div></div></section>
+<b>The leader sees</b><span>Only the leader knows how to get around a storm. They call the formation, and everyone else follows their yellow arrows. Say it out loud too! Computer birds follow by themselves.</span></div></section>
+<section class="sheet"><h2>Formations</h2><p>The leader calls them. Yellow arrows show everyone else where to go.</p><div id="shapes">
+<div><canvas></canvas><p><b>Line</b>The steady shape between calls. The middle of the pad brings everyone back to it.</p></div>
+<div><canvas></canvas><p><b>Tuck</b>Slower, but the whole team recovers. For when you're tired, or in a headwind.</p></div>
+<div><canvas></canvas><p><b>V</b>Fastest, but it tires everyone. For catching up, a tailwind and the final stretch.</p></div>
+<div><canvas></canvas><p><b>High</b>Everyone goes up, over a storm.</p></div>
+<div><canvas></canvas><p><b>Low</b>Everyone goes down, under a storm.</p></div>
+<div><canvas></canvas><p><b>Split</b>Two up and two down, around a storm in the middle. It takes the place of Line on the pad when you need it.</p></div></div></section>
+<section class="sheet"><h2>Colors on the race bar</h2><p>The route is new every race, so read the colors ahead.</p><div id="wx"><div><canvas data-w="storm"></canvas><p><b>Storm</b>Drains and slows you. Dodge it.</p></div><div><canvas data-w="wind"></canvas><p><b>Headwind</b>Slows you down. Tuck in for shelter.</p></div><div><canvas data-w="tail"></canvas><p><b>Tailwind</b>Pushes you along. A V rides it best.</p></div><div><canvas data-w="warm"></canvas><p><b>Warm air</b>Lifts you up. Tuck in and rest.</p></div></div></section>
 <section class="sheet"><details><summary>Tune the feel</summary><p>All timing is in beats. In a room, the host's settings count.</p><div id="tunes"></div><button id="reset" style="background:#ffe1bf;padding:0 16px;margin-top:8px">Reset to default</button></details></section>
 </main><div id="go"><button id="start">Fly solo</button><button id="tog">Fly together</button></div></div>
 <div id="pick" hidden><div class="sheet"><h2 id="rosterT">Pick from 12 birds</h2><p>Expert birds are stronger, with less room for error on the beat.</p><div id="roster"></div><button id="pickX" style="width:100%;background:#ffe1bf;margin-top:12px">Cancel</button></div></div>
@@ -104,13 +108,13 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 <style>
 #race{position:fixed;inset:0;background:var(--sky);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#top{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 8px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) 44px;gap:0 8px;align-items:center;pointer-events:none;background:linear-gradient(#0c2f3ad9,#0c2f3a80 62%,#0c2f3a00) 0 0/100% calc(84px + env(safe-area-inset-top,0px)) no-repeat}
+#top{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 8px;display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr) 44px;gap:0 8px;align-items:center;pointer-events:none;background:linear-gradient(#0c2f3ad9,#0c2f3a80 62%,#0c2f3a00) 0 0/100% calc(84px + env(safe-area-inset-top,0px)) no-repeat}
 #strip{display:contents}#gap{grid-column:1/3;color:#fff;font-size:22px;line-height:1.1;white-space:nowrap;display:flex;gap:8px;align-items:baseline}#gap small{font:500 14px/1.1 Barlow,sans-serif}
-#lead{grid-column:1;width:100%;height:28px;display:block}#track{grid-column:2;width:100%;height:30px;display:block}#ban{grid-column:1/-1}
+#lead{grid-column:1;width:100%;height:28px;display:block;align-self:end}#track{grid-column:2;width:100%;height:40px;display:block}#pad{position:absolute;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));width:152px;height:152px;touch-action:none;cursor:pointer;z-index:1}#hole{position:absolute;border:3px solid #ffe066;border-radius:16px;box-shadow:0 0 0 2000px rgba(6,24,34,.66);pointer-events:none;transition:all .25s;z-index:2}#coach{z-index:3}#race.tut #pause{display:none!important}#ban{grid-column:1/-1}
 #race.tut #strip,#race.bare #strip,#race.bare #ban{display:none}#race.tut #top,#race.bare #top{background:none}#pause{grid-column:3;grid-row:1/3}#race.tut #top,#race.bare #top{grid-template-columns:minmax(0,1fr) 44px}#race.tut #pause,#race.bare #pause{grid-column:2;grid-row:1}#race.tut #ban{grid-column:1;grid-row:1}
 #ban{color:#fff;padding:2px;min-height:54px;text-shadow:0 1px 10px #0c2f3acc,0 0 3px #0c2f3a99;transition:opacity .5s;display:flex;gap:12px;align-items:center}
 #ban b{font-size:23px;line-height:1.1;display:block}#ban span{font-size:15px;line-height:1.2;display:block}#ban em{font:700 17px/1.2 "Barlow Condensed",sans-serif;color:#ffe066;display:block}#ban em:empty{display:none}#tm{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ffe066;transform-origin:0 0;display:none}#ban.call{position:relative;overflow:hidden;background:#0c2f3af2;border:2px solid #ffe066;border-radius:14px;padding:7px 12px 12px 8px;text-shadow:none;justify-self:start;max-width:520px;width:100%}#ban.call #tm{display:block}#ban.call b{font-size:25px;line-height:1.05}#ban.call.fit{border-color:#7dffd8}#ban.call.fit #tm{background:#7dffd8}#ban.call.fit em{color:#7dffd8}#shp[hidden]{display:none}#shp{width:78px;height:52px;border-radius:12px;background:#0c2f3a8c;flex:none}
-@media (orientation:landscape) and (max-height:560px){#top{background-size:100% 74px;grid-template-columns:200px minmax(0,1fr) minmax(0,1.3fr) 46px;padding:calc(4px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 8px calc(12px + env(safe-area-inset-left,0px))}#gap{grid-column:1;display:block}#gap small{display:block}#lead{grid-column:2}#track{grid-column:3;height:40px}#pause{grid-column:4;grid-row:1}#race.tut #top,#race.bare #top{grid-template-columns:minmax(0,1fr) 46px}}
+@media (orientation:landscape) and (max-height:560px){#top{background-size:100% 74px;grid-template-columns:200px minmax(0,1fr) minmax(0,1.3fr) 46px;padding:calc(4px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 8px calc(12px + env(safe-area-inset-left,0px))}#gap{grid-column:1;display:block}#gap small{display:block}#lead{grid-column:2;align-self:center}#track{grid-column:3;height:44px}#pad{width:140px;height:140px;right:calc(8px + env(safe-area-inset-right,0px))}#pause{grid-column:4;grid-row:1}#race.tut #top,#race.bare #top{grid-template-columns:minmax(0,1fr) 46px}}
 #top button{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:#0c2f3ab3;padding:0;display:grid;place-items:center}
 #count{position:absolute;inset:0;display:grid;place-items:center;font:800 130px/1 "Barlow Condensed",sans-serif;color:#fff;pointer-events:none}
 #over{position:absolute;inset:0;background:#0c2f3acc;display:grid;align-items:safe center;justify-items:center;padding:16px;overflow:auto;touch-action:pan-y}
@@ -120,19 +124,19 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 #over dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0}#over dd{margin:0;font-weight:700}
 #over table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}#over th{font-weight:500;font-size:14px;line-height:1.15;text-align:right;vertical-align:bottom}#over td{border-top:1px solid var(--line);padding:6px 0 6px 6px;text-align:right;font-weight:600}#over th{padding-left:8px}#over th:first-child,#over td:first-child{text-align:left;padding-left:0}
 #over button{width:100%;margin-top:8px;background:#ffe1bf}#over button.p{background:var(--coral);color:#fff;margin-top:16px}
-#coach{position:absolute;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--pale);border-radius:18px;padding:12px 16px 14px;pointer-events:none;box-shadow:0 6px 24px #0c2f3a66;transition:background .25s}
-#coach.ok{background:#c9f5e4}#coach h2{font-size:27px;line-height:1.1;margin-top:1px}#coach p{line-height:1.35;margin-top:3px;min-height:2.7em}
+#coach{position:absolute;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));max-width:480px;margin:auto;background:var(--pale);border-radius:18px;padding:12px 16px 14px;pointer-events:none;box-shadow:0 6px 24px #0c2f3a66;transition:background .25s}
+#coach.low{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}#leg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:6px}#leg span{display:grid;grid-template-columns:30px 1fr;gap:6px;letter-spacing:-.01em;align-items:center;font-size:15px;line-height:1.15}#leg canvas,#wx canvas{width:30px;height:24px}#leg span{padding:3px;border-radius:8px}#leg span.on{background:#bfeadb}#wx{display:grid;gap:9px;margin-top:10px}#wx div{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center}#wx canvas{width:42px;height:32px}#wx b{display:block;font-size:20px;line-height:1.1;color:#b32a18}#coach.ok{background:#c9f5e4}#coach h2{font-size:27px;line-height:1.1;margin-top:1px}#coach p{line-height:1.35;margin-top:3px;min-height:2.7em}
 #cHead{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
 #coach button{pointer-events:auto}#cSkip{background:none;font-size:18px;color:#b32a18;padding:0 14px;margin:-8px -14px -6px 0}
 #cRow{display:flex;gap:8px;align-items:center;min-height:14px;margin-top:8px}#cRow i{width:14px;height:14px;border-radius:50%;border:2px solid var(--good)}#cRow i.on{background:var(--good)}#cNext{flex:1;background:var(--coral);color:#fff;min-height:48px;font-size:21px}
 #race.tut #ban{border-radius:14px}#race.tut.look #ban{outline:3px solid #ffe066;outline-offset:2px;background:#0c2f3a8c}
 #race.tut.hush #ban{visibility:hidden}
 #over ul{margin:10px 0 0;padding-left:20px}#over li{margin-top:6px}
-@media (orientation:landscape) and (max-height:560px){#coach{left:auto;right:14px;bottom:14px;width:min(320px,38vw)}}
+@media (orientation:landscape) and (max-height:560px){#coach{left:auto;right:12px;width:min(300px,36vw)}}
 </style>
 <div id="race" hidden><canvas id="cv" role="button" tabindex="0" aria-label="Tap to flap. Swipe twice up or down to change height"></canvas>
 <div id="top"><div id="strip"><b id="gap"></b><canvas id="lead" role="img" aria-label="Gap between the flocks"></canvas><canvas id="track" role="img" aria-label="Route with both flocks"></canvas></div><div id="ban" aria-live="polite"><canvas id="shp" aria-hidden="true"></canvas><div><b></b><em></em><span></span></div><i id="tm"></i></div><button id="pause" aria-label="Pause" class="pz"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M6 3v14M14 3v14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button></div>
-<div id="count"></div><div id="coach" hidden><div id="cHead"><span id="cStep"></span><button id="cSkip">Skip tutorial</button></div><div aria-live="polite"><h2 id="cT"></h2><p id="cX"></p></div><div id="cRow"></div></div><div id="over" hidden></div></div>
+<canvas id="pad" role="button" aria-label="Call a formation: up for High, down for Low, left for Tuck, right for V, middle for Line or Split" hidden></canvas><div id="hole" hidden></div><div id="count"></div><div id="coach" hidden><div id="cHead"><span id="cStep"></span><button id="cSkip">Skip tutorial</button></div><div aria-live="polite"><h2 id="cT"></h2><p id="cX"></p></div><div id="cRow"></div></div><div id="over" hidden></div></div>
 
 <script id="sim">
 /* Rules only, so this part can later run online. Everything along the route is measured in beats. */
@@ -141,7 +145,7 @@ const VAR=[0,2,1,2,1,-1,2,2,0],PAUSE=[0,2,-1,2,-2,3,-3,1,0];
 const LN=['Low','Mid','High'],GAP=3.2,U=.42;               // GAP: flaps between birds in a line. U: beats of route per flap of spacing
 const T0={bpm:84,warn:10,calm:12,len:8,win:1};let TU={...T0};
 // c clear, s storm, w headwind, t room for two, f tailwind, r rising warm air. Listed low, mid, high.
-const SKY=[['Storm above',['c','s','s'],'Low'],['Headwind',['w','w','w'],'Line'],['Tailwind',['f','f','f'],'Flying V'],['Storm with gaps',['t','s','t'],'Pairs'],['Warm air',['r','r','r'],'Flying V'],['Storm below',['s','s','c'],'High'],['Headwind',['w','w','w'],'Line'],['Tailwind',['f','f','f'],'Flying V'],['Storm with gaps',['t','s','t'],'Pairs']];
+const SKY=[['Storm above',['c','s','s'],'Low'],['Headwind',['w','w','w'],'Line'],['Tailwind',['f','f','f'],'Flying V'],['Storm with gaps',['t','s','t'],'Pairs'],['Warm air',['r','r','r'],'Line'],['Storm below',['s','s','c'],'High'],['Headwind',['w','w','w'],'Line'],['Tailwind',['f','f','f'],'Flying V'],['Storm with gaps',['t','s','t'],'Pairs']];
 const RANK=['1st','2nd','3rd','4th'];
 const hum=b=>b.you||b.net;
 // v: pace it sets in front. burn: how fast it tires in front. help: how well others rest behind it. x: expert, less room for error on the beat
@@ -160,8 +164,9 @@ const BIRDS={
  stork:{n:'Stork',c:'glide',v:1.004,burn:.78,help:1.05,d:'Quicker, with a bit less stamina'},
  frigate:{n:'Frigatebird',c:'glide',v:1.014,burn:.66,help:.95,x:1,d:'Light, sharp and hard to hold steady'}};
 const SUIT={'Storm above':'climb','Storm below':'climb','Storm with gaps':'climb','Headwind':'work','Tailwind':'sprint','Warm air':'glide'}; // who should be in front
-const SK={mate:{hit:.92,err:0,v:1},easy:{hit:.72,err:.35,v:.97},medium:{hit:.86,err:.1,v:.998},hard:{hit:.95,err:0,v:.99}},PACE={lo:.8,hi:1.24,gain:.22,wind:1.3,tail:-.1,burn:8.5,dead:0.06},STA={perfect:1.1,good:0.7,hi:1.7,slope:1.4,lead:4.9,own:0.8,wind:1.5,place:[0,.5,1.2,2],warm:3.6,shape:3},MET=15,SURGE={hit:1.15,miss:3,secs:9,boost:1.12};
-const paceOf=G=>G.bpm/TU.bpm,goodPace=G=>{const e=nextSky(G),n=e&&G.p>e.a-2?e.n:'',L=leader(G);return n==='Headwind'?1.17:n==='Tailwind'?.82:n==='Warm air'?.85:L.st<40?.95:1};   // where a sensible leader would sit
+const SK={mate:{hit:.92,err:0,v:1},easy:{hit:.72,err:.35,v:.97},medium:{hit:.86,err:.12,v:.985},hard:{hit:.95,err:0,v:.995}},PACE={lo:.8,hi:1.24,gain:.3,burn:6,dead:0.06},STA={perfect:1.1,good:0.7,hi:1.7,slope:1.4,lead:4.9,own:0.8,wind:1.5,place:[0,.5,1.2,2],warm:3.6,shape:3},MET=15,SURGE={hit:1.15,miss:3,secs:9,boost:1.12};
+const paceOf=G=>G.bpm/TU.bpm,avgSt=G=>G.b.reduce((n,b)=>n+b.st,0)/4,goodPace=G=>leader(G).st<30?.93:1-G.p/G.total<.17?1.09:1;   // where a sensible leader would sit
+function draft(G,R){const d=tail(R)-tail(G);G.near=d>.4&&d<4.5?1:0}   // close behind the other flock, their slipstream helps you rest
 const tail=G=>G.p-(3*GAP-Math.min(0,...G.b.map(b=>b.off+2.4)))*U;   // the last bird decides the race
 const suited=(G,b)=>{const e=G.course.find(e=>G.p>=e.a-.5&&G.p<e.b);return !!e&&SUIT[e.n]===b.k.c};
 function lift(b,g){b.st=Math.min(100,b.st+(g?STA.good:STA.perfect)*(b.resting?1:.6)*thirst(b));b.up=1}   // a well-timed flap behind someone gives stamina back; on your own it softens the drain
@@ -170,11 +175,19 @@ function beat(G,b,ok){ // every bird's flap feeds one meter; a miss dents it, ne
  b.taps++;if(ok)b.on++;else b.slip=1;if(G.remote)return;G.meter+=G.surge?(ok?.45:-2):ok?SURGE.hit:-SURGE.miss;G.meter=clamp(G.meter,0,100);
  if(!G.surge&&G.meter>=100){G.surge=1;G.surges++;G.ev.push({t:'surge'})}}
 function seeded(n){return()=>{n|=0;n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let CLASSIC=false;   // the screen tour always uses the same route
+const kindOf=e=>e[1].includes('s')?'s':e[0];
+function mix(a,cr){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(cr()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function route(cr){ // a new route each race: every kind of weather appears, never the same kind twice running, and no rest patch right at the start or the end
+ const by=n=>SKY.find(e=>e[0]===n),St=['Storm above','Storm below','Storm with gaps'],four=cr()<.6,s=mix(St,cr);if(four)s.push(St[Math.floor(cr()*3)]);
+ const wind=four?cr()<.5?['Headwind','Tailwind','Tailwind','Warm air','Headwind']:['Headwind','Tailwind','Warm air','Warm air',cr()<.5?'Headwind':'Tailwind']:['Headwind','Headwind','Tailwind','Tailwind','Warm air','Warm air'],pool=[...s,...wind].map(by);
+ for(let n=0;n<400;n++){const q=mix(pool,cr),st=q.filter(e=>kindOf(e)==='s');if(q[0][0]!=='Warm air'&&q[8][0]!=='Warm air'&&q.every((e,i)=>!i||kindOf(e)!==kindOf(q[i-1]))&&st.every((e,i)=>!i||e!==st[i-1]))return q}
+ return SKY}
 function makeGame(tu,rand=Math.random,opt={}){ // opt: me (your bird), people (names by bird, null for the computer), seed (same sky on every phone), order (starting place of each bird), remote
  const cr=opt.seed!=null?seeded(opt.seed):rand,my=opt.me??1,people=opt.people||[null,null,null,null],X0=opt.order||[0,1,2,3];
- TU={...T0,...tu};let at=TU.calm;const course=SKY.map(([n,z,want],i)=>{const ln=Math.max(4,TU.len+VAR[i]),e={n,z,want,fit:0,span:0,a:at,b:at+ln,i,in:z.map(()=>cr()*1.6),out:z.map(()=>cr()*2.2-1.1),you:null,one:false,storm:0,plan:0};at+=ln+Math.max(TU.warn+1,TU.calm+PAUSE[i]);return e});
+ TU={...T0,...tu};const old=CLASSIC,sky=old?SKY:route(cr),va=old?VAR:mix(VAR,cr),pa=old?PAUSE:mix(PAUSE,cr);let at=TU.calm;const course=sky.map(([n,z,want],i)=>{const ln=Math.max(4,TU.len+va[i]),e={n,z,want,fit:0,span:0,a:at,b:at+ln,i,in:z.map(()=>cr()*1.6),out:z.map(()=>cr()*2.2-1.1),you:null,one:false,storm:0,plan:0};at+=ln+Math.max(TU.warn+1,TU.calm+pa[i]);return e});
  const ids=opt.line||['goose','swift','barhead','albatross'],nm=ids.map(i=>BIRDS[i].n);
- return {rand,p:0,ph:0,t:0,v:1,course,total:course[course.length-1].b+8,boost:0,ev:[],together:0,bumps:0,done:false,me:my,remote:!!opt.remote,ordT:0,sk:opt.skill||SK.mate,meter:0,surge:0,surges:0,changes:0,bpm:TU.bpm,
+ return {rand,p:0,ph:0,t:0,v:1,course,total:course[course.length-1].b+8,boost:0,ev:[],together:0,bumps:0,done:false,me:my,remote:!!opt.remote,ordT:0,sk:opt.skill||SK.mate,meter:0,surge:0,surges:0,changes:0,bpm:TU.bpm,call:{k:'Cruise',p:0,ph:0},
   ord:[0,1,2,3].sort((a,b)=>X0[a]-X0[b]),   // who is 1st, 2nd, 3rd, 4th. Only a swipe changes it, or a computer bird giving up the front
   b:ids.map((id,i)=>({id,k:BIRDS[id],on:0,taps:0,i,n:i===my?'You':people[i]||nm[i],who:people[i],you:i===my,net:!!people[i]&&i!==my,person:!!people[i]||i===my,lane:1,y:1,sl:-X0[i]*GAP,off:0,x:-X0[i]*GAP,st:85,rh:.8,q:[],sig:null,sigT:0,gr:[0,0,0,0],rest:0,lead:0,storm:0,low:85,wob:0}))};
 }
@@ -190,19 +203,30 @@ const leader=G=>G.b[G.ord[0]],rankOf=(G,b)=>G.ord.indexOf(b.i);
 function ahead(G,b){let r=null;for(const i of G.ord){if(i===b.i)return r;if(G.b[i].lane===b.lane)r=G.b[i]}return r} // the next bird up at your height
 const shapeOf=G=>{const n=[0,0,0];G.b.forEach(b=>n[b.lane]++);const k=[...n].filter(Boolean).sort().join('');return k==='4'?'Line':k==='22'?'Pairs':k==='112'?(n[1]===2&&leader(G).lane===1?'Flying V':'Loose'):'Loose'};
 function slots(G){ // where each place in the pack sits
- const L=leader(G),v=shapeOf(G)==='Flying V',n={};for(const i of G.ord){const b=G.b[i],k=n[b.lane]=(n[b.lane]||0)+1,d=Math.abs(b.lane-L.lane);b.slot=-(k-1)*GAP-(d?(v?GAP*1.75:1.7):0)}return v}
+ const L=leader(G),v=shapeOf(G)==='Flying V',n={};for(const i of G.ord){const b=G.b[i],k=n[b.lane]=(n[b.lane]||0)+1,d=Math.abs(b.lane-L.lane);b.slot=-(k-1)*GAP*(1-.3*(G.snug||0))-(d?(v?GAP*1.75:1.7):0)}return v}
 function score(L,e,ld){ // how well these four heights suit the sky
  let v=0;const n=[0,0,0];L.forEach(l=>n[l]++);L.forEach(l=>{if(e.z[l]==='s')v-=10});n.forEach((k,l)=>{if(e.z[l]==='t'&&k>2)v-=10*(k-2)});
  const h=n.filter(Boolean).length;return v+(e.want==='Flying V'?3*h+(L[ld]===1?3:0)+(n[1]===2?2:0):-3*(e.want==='Pairs'?0:h-1))}
 const fits=(G,e)=>score(G.b.map(b=>b.lane),e,G.ord[0])>=(e.want==='Flying V'?14:0);
-function form(G,e,fix=[]){ // the computer's birds arrange themselves around the people with as little moving as they can
- let best=null,top=-1e9;const B=G.b,o=i=>fix[i]!=null?[fix[i]]:[0,1,2];
- for(const a of o(0))for(const b of o(1))for(const c of o(2))for(const d of o(3)){const L=[a,b,c,d],v=score(L,e,G.ord[0])-.4*L.reduce((q,l,i)=>q+Math.abs(l-B[i].lane),0);if(v>top){top=v;best=L}}
+function jobs(G,e,lead){ // V: 2nd stays behind, 3rd high, 4th low. Split: front two high, back two low
+ const w=e.want,l=lead??G.b[G.ord[0]].lane,at=w==='Low'?[0,0,0,0]:w==='High'?[2,2,2,2]:w==='Pairs'?[2,2,0,0]:w==='Flying V'?[1,1,2,0]:[l,l,l,l],L=[];G.ord.forEach((i,k)=>L[i]=at[k]);return L}
+function form(G,e,fix=[]){const J=jobs(G,e,fix[G.ord[0]]);if(fix.every((l,i)=>l==null||l===J[i]))return J;return patchUp(G,e,fix)}
+function patchUp(G,e,fix){ // the computer's birds arrange themselves around the people with as little moving as they can
+ let best=null,top=-1e9;const J=jobs(G,e),B=G.b,o=i=>fix[i]!=null?[fix[i]]:[0,1,2];
+ for(const a of o(0))for(const b of o(1))for(const c of o(2))for(const d of o(3)){const L=[a,b,c,d],v=score(L,e,G.ord[0])-.4*L.reduce((q,l,i)=>q+Math.abs(l-B[i].lane),0)+.1*L.reduce((q,l,i)=>q+(l===J[i]?1:0),0);if(v>top){top=v;best=L}}
  return best}
 const held=G=>G.b.map(b=>hum(b)?b.lane:null);
-function sign(G,b,d){ // a person in front makes a first move: the computer's birds read it
- const e=nextSky(G),to=e?e.a-G.p:99;if(G.remote||leader(G)!==b||!e||e.plan||to>TU.warn||to<=0)return;
- e.plan=1;e.by=b.i;let w=b.lane+d;if(e.z[w]==='s'&&e.z[w+d]&&e.z[w+d]!=='s')w+=d;if(e.z[w]===undefined)w=b.lane;const f=held(G);f[b.i]=e.want==='Flying V'?1:w;send(G,form(G,e,f),Math.round(G.ph))}
+const CALLS={Low:{want:'Low',z:['c','s','s']},High:{want:'High',z:['s','s','c']},Pairs:{want:'Pairs',z:['t','s','t']},V:{want:'Flying V',z:['c','c','c']}},DODGE=['Low','High','Pairs'];
+const goal=b=>b.cq&&b.cq.length?b.lane+b.cq.reduce((n,m)=>n+m.d,0):b.lane;   // where a leader is on their way to
+function spots(G){ // which height each bird should be at. Whoever is in front, the shape stays put unless it no longer works
+ const c=G.call,L=leader(G),k=c.k;if(k==='Low'||k==='High')return [0,0,0,0].fill(k==='Low'?0:2);if(!CALLS[k]){const l=goal(L);return [l,l,l,l]}
+ if(!c.L||k==='V'&&c.L[L.i]!==1){const fix=[];fix[L.i]=k==='V'?1:goal(L)?2:0;c.L=patchUp(G,CALLS[k],fix)}return c.L}
+function callUp(G,k){ // the leader picks a shape. Picking Tuck or V again goes back to cruising
+ const L=leader(G);if(k===G.call.k&&(k==='Tuck'||k==='V'))k='Cruise';const was=G.call.k;G.call={k,p:G.p,ph:G.ph,by:L.i};G.sent=-9;const l=spots(G)[L.i],d=Math.sign(l-L.lane);
+ if(L.i===G.me){L.cq=[];L.sig=null;for(let j=0;j<Math.abs(l-L.lane);j++)L.cq.push({at:G.ph+.3+j*1.1,d})}G.ev.push({t:'call',k,same:was===k});return k}
+function goodCall(G,e,to,human){ // what a sensible leader would pick right now
+ const a=avgSt(G),n=e&&to<=(human?4:2)&&G.p<e.b-1?e.n:'';if(e&&e.z.includes('s')&&to<=(human?TU.warn+2:Math.max(4,TU.warn*.7))&&G.p<e.b+.3)return e.want==='Pairs'?'Pairs':e.want;
+ if(n==='Headwind'||n==='Warm air')return 'Tuck';if(n==='Tailwind')return a>25?'V':'Cruise';if(G.sk.v===SK.easy.v)return 'Cruise';if(1-G.p/G.total<.17)return a>20?'V':'Cruise';return G.low?'Tuck':a>80?'V':'Cruise'}
 function send(G,L,first,lead){ // each height takes a signal beat and a move beat; a leading teammate goes first and the rest follow by watching
  G.b.forEach((b,i)=>{if(hum(b))return;b.q=[];b.sig=null;b.to=L[i];const n=Math.abs(L[i]-b.lane),d=Math.sign(L[i]-b.lane);if(!n)return;const wait=lead&&b!==leader(G)?2.2:0;
   for(let k=0;k<n;k++)b.q.push({at:first+1+wait+k*2+(G.rand()-.5)*.45,d});if(!wait){b.sig=d;b.sigT=G.ph}});G.sent=G.ph}
@@ -224,17 +248,17 @@ function flap(G,lag=0){ // every touch is a flap, whether or not it turns into a
 }
 function swipe(G,d){ // up or down: the first one signals, the second one moves
  const b=G.b[G.me],g=b.lastG;
- if(b.sig===d&&G.ph-b.sigT<2.3){b.sig=null;const clean=g<2&&b.sigG<2;if(!moveLane(G,b,d,clean))return {edge:1};
+ if(b.sig===d&&G.ph-b.sigT<2.3){b.sig=null;const clean=g<2&&b.sigG<2;if(!moveLane(G,b,d,clean))return {edge:1};if(leader(G)===b){b.cq=[];if(G.call.k!=='Tuck'||shapeOf(G)==='Flying V')callUp(G,'Cruise')}
   const e=nextSky(G);if(e&&G.p<e.a&&e.a-G.p<=TU.warn+.5)e.you=e.a-G.p;return {moved:d,clean}}
  if(b.lane+d<0||b.lane+d>2)return {edge:1};
- b.sig=d;b.sigT=G.ph;b.sigG=g;sign(G,b,d);return {signal:d};
+ b.sig=d;b.sigT=G.ph;b.sigG=g;return {signal:d};
 }
 function step(G,dt){
  const base=TU.bpm/60,bps=G.bpm/60,was=Math.floor(G.ph),R=G.remote,me=G.b[G.me];G.t+=dt;G.ph+=dt*bps;if(Math.floor(G.ph)>was){G.ev.push({t:'beat'});if(!R)G.b.forEach(b=>{if(hum(b))return;const ok=G.rand()<G.sk.hit;if(ok&&b!==leader(G))lift(b,G.rand()<.6?0:1);b.rh+=((ok?1:0)-b.rh)*.16;beat(G,b,ok)})}
  if(G.surge){G.meter-=dt*100/SURGE.secs;if(G.meter<=0&&!R){G.meter=0;G.surge=0}}
 G.boost-=dt;
  if(me){const due=Math.floor(G.ph-.45);if(me.tk===undefined)me.tk=due;else if(due>me.tk){me.tk=due;me.rh+=(0-me.rh)*.16;beat(G,me,false)}   // missed beats
-  if(leader(G)===me){me.off*=1-Math.min(1,dt*2);if(G.t-(me.lt??G.t)>156/G.bpm)G.bpm=Math.max(TU.bpm*PACE.lo,G.bpm-dt*12)}else{me.off-=dt*bps;me.off=Math.max(me.off,-12)}if(me.sig&&G.ph-me.sigT>2.3)me.sig=null}
+  if(leader(G)===me){me.off*=1-Math.min(1,dt*2);if(G.t-(me.lt??G.t)>156/G.bpm)G.bpm=Math.max(TU.bpm*PACE.lo,G.bpm-dt*12)}else{me.off-=dt*bps;me.off=Math.max(me.off,-12)}if(me.sig&&G.ph-me.sigT>2.3)me.sig=null;if(me.cq&&me.cq.length){if(leader(G)!==me)me.cq=[];else if(G.ph>=me.cq[0].at)moveLane(G,me,me.cq.shift().d,true)}}
  const e=nextSky(G),to=e?e.a-G.p:99;
  if(!R&&!hum(leader(G))){const w=TU.bpm*(G.sk.v===SK.easy.v?1:goodPace(G));G.bpm+=clamp(w-G.bpm,-dt*7,dt*7)}
  const want=e&&to<TU.warn+2&&to>-1?SUIT[e.n]:null;
@@ -244,15 +268,15 @@ G.boost-=dt;
  if(G.ord[0]!==G.was){if(G.was!==undefined){G.changes++;G.chg=G.t;G.ev.push({t:'lead',b:leader(G),from:G.b[G.was]})};G.was=G.ord[0]}
  if(e&&!e.seen&&to<=TU.warn){e.seen=1;e.slow=!R&&G.rand()<G.sk.err;G.ev.push({t:'see',e})}
  if(!R){
-  if(e&&e.seen&&!e.plan){const L=leader(G);
-   if(!hum(L)&&to<=(e.slow?-1.5:Math.max(3.6,TU.warn*.74))){e.plan=1;e.by=L.i;send(G,form(G,e),Math.round(G.ph),true)}
-   else if(hum(L)&&to<=2.2){e.plan=1;e.by=L.i;send(G,form(G,e,held(G)),Math.ceil(G.ph))}}
-  else if(e&&e.plan&&to<6&&G.p<e.b-2.5&&!G.b.some(b=>hum(b)&&b.sig)&&G.ph-(G.sent||0)>2.6&&G.b.every(b=>!b.q.length)){const now=score(G.b.map(b=>b.lane),e,G.ord[0]),L=form(G,e,held(G));if(score(L,e,G.ord[0])>now+1.5)send(G,L,Math.round(G.ph))}
-  if(e&&!e.arr&&G.p>e.a+1.2){e.arr=1;if(fits(G,e)){e.one=true;G.together++;G.boost=3;G.b.forEach(b=>b.st=Math.min(100,b.st+STA.shape));G.ev.push({t:'one',e})}}
+  const L=leader(G);if(!G.tut&&!hum(L)&&!(e&&e.slow&&to>-1.5&&e.z.includes('s'))){const k=goodCall(G,e,to,G.b.some(hum));if(k!==G.call.k&&(G.ph-G.call.ph>7||DODGE.includes(k))&&!L.q.length)callUp(G,k)}
+  if(hum(L)&&!DODGE.includes(G.call.k)||!hum(L)){}else if(!G.tut&&G.p-G.call.p>5){const c=G.course.find(e=>e.z.includes('s')&&G.p>e.a-TU.warn-2&&G.p<e.b+.6);if(!c)callUp(G,'Cruise')}
+  {const S=spots(G);if(G.ph-(G.sent??-9)>2.3&&!L.sig&&G.b.some((b,i)=>!hum(b)&&b.lane!==S[i])&&G.b.every(b=>hum(b)||!b.q.length))send(G,S,Math.round(G.ph))}
+  if(e&&!e.arr&&G.p>e.a+1.2){e.arr=1;e.by=G.ord[0];if(fits(G,e)){e.one=true;G.together++;G.boost=3;G.b.forEach(b=>b.st=Math.min(100,b.st+STA.shape));G.ev.push({t:'one',e})}}
   if(e&&G.p>e.a+.8&&G.p<e.b){e.span+=dt;if(fits(G,e))e.fit+=dt;const k=shapeOf(G);(e.sh=e.sh||{})[k]=(e.sh[k]||0)+dt}
-  for(const c of G.course)if(!c.over&&G.p>c.b+1){c.over=1;const n=[0,0,0];G.b.forEach(b=>n[b.lane]+=b===leader(G)?1.6:1);const l=n.indexOf(Math.max(...n)),nx=nextSky(G);if(!nx||!nx.plan)send(G,[l,l,l,l],Math.ceil(G.ph)+1)}
   G.b.forEach(b=>{if(hum(b))return;if(b.q.length&&G.ph>=b.q[0].at){const m=b.q.shift();moveLane(G,b,m.d,true);if(b.q.length){b.sig=b.q[0].d;b.sigT=G.ph}else b.sig=null}b.off*=1-dt});
  }
+ {const go=(v,on,k)=>(v||0)+clamp(on-(v||0),-dt*k,dt*k),v=shapeOf(G)==='Flying V',t=G.call.k==='Tuck'&&G.b.every(b=>b.lane===leader(G).lane);G.fan=go(G.fan,v?1:0,1.2);G.snug=go(G.snug,t?1:0,1.2);G.slip=go(G.slip,G.near?1:0,.8);if(!R){const a=avgSt(G);G.low=a<36?1:a>64?0:G.low}
+  const f=G.fan>.6?'V':G.snug>.6?'Tuck':G.fan<.3&&G.snug<.3?'Cruise':G.now;if(f!==G.now){if(G.now)G.ev.push({t:'form',f});G.now=f;if(f==='V')G.vees=(G.vees||0)+1}}
  const vee=slots(G);
  G.b.forEach(b=>{if(!b.you&&b.tx!==undefined&&(R||b.net))b.off+=(b.tx-b.off)*Math.min(1,dt*6);b.sl+=clamp((b.slot-b.sl)*2.4,-5,5)*dt;b.x=b.sl+b.off;b.A=air(G,posOf(G,b),b.y)});
  // stamina
@@ -262,29 +286,30 @@ G.boost-=dt;
   if(A.t>.4){let k=0;for(const i of G.ord){if(G.b[i].lane===b.lane)k++;if(i===b.i)break}if(k>2)hit=Math.max(hit,A.t*.9)}
   const bad=hit>.45,z=zoneAt(G,b);b.air=(b.air||0)+(hit-(b.air||0))*Math.min(1,dt*3);b.wind=A.w;b.bad=bad;b.resting=!!rest;let d;
   hurt+=hit;if(bad){b.storm+=dt;if(b.you&&z.e)z.e.storm+=dt}if(b.you)b.off-=dt*.5*hit;
-  const front=b===leader(G),q=rankOf(G,b),tidy=1.12-0.12*b.rh,own=-(STA.own+STA.wind*A.w)*tidy,ease=STA.place[q]*(.6+.4*b.rh)*thirst(b)*(1-.9*(paceOf(G)-1))*(o||leader(G)).k.help-.8*A.w;d=front?-(STA.lead+STA.wind*A.w)*tidy*b.k.burn*Math.pow(paceOf(G)>1?Math.max(1,paceOf(G)-PACE.dead):paceOf(G),PACE.burn)*(suited(G,b)?.75:1):own+(ease-own)*rest;if(rest){if(!bad)b.rest+=dt}else{alone++}if(b===leader(G))b.lead+=dt;
-  tailw+=A.f/4;head+=A.w/4;if(A.r>.05)d=d*(1-A.r)+A.r*(vee?STA.warm:[0,2.4,1.6,1,.5][cnt[b.lane]]);
+  const front=b===leader(G),q=rankOf(G,b),tidy=1.12-0.12*b.rh,own=-(STA.own+STA.wind*A.w)*tidy,tk=G.snug||0,fv=G.fan||0,wd=A.w*(1-.7*tk),ease=(STA.place[q]*(1+.55*tk)*(1-.95*fv)+.35*tk)*(.6+.4*b.rh)*thirst(b)*(1-.9*(paceOf(G)-1))*(o||leader(G)).k.help-.8*wd-1.15*fv;d=front?-(STA.lead+STA.wind*A.w)*tidy*b.k.burn*(1-.45*tk+.25*fv)*Math.pow(paceOf(G)>1?Math.max(1,paceOf(G)-PACE.dead):paceOf(G),PACE.burn)*(suited(G,b)?.75:1):own+(ease-own)*rest;d+=(front?2:.55)*tk+(G.slip||0)*(front?1.5:.6);if(rest){if(!bad)b.rest+=dt}else{alone++}if(b===leader(G))b.lead+=dt;
+  tailw+=A.f/4;head+=A.w/4;if(A.r>.05)d=d*(1-A.r)+A.r*(1.2+2.6*(G.snug||0)-.8*(G.fan||0));
   d+=(-5-d)*hit;if(b.st<12)b.worn=1;else if(b.st>40)b.worn=0;if(b.worn&&d>0)d*=0.7;b.d=d;b.st=clamp(b.st+d*dt,0,100);b.low=Math.min(b.low,b.st);if(b.st<=0&&!front)spent++});
  const rhythm=G.b.reduce((s,b)=>s+b.rh*(hum(b)?2:1),0)/(4+G.b.filter(hum).length),h=cnt.filter(Boolean).length;
- let v=(.8+.25*rhythm)*(1-.07*hurt-.05*spent)*(G.boost>0?1.2:1)*(1+tailw*(vee?.34:h>1?.1:.03))*(1-head*(.04+.055*alone))*(1-.08*clamp((30-leader(G).st)/15,0,1))*(leader(G).worn?.84:1)*(G.t-(G.chg??-9)<2?.8:1);   // a tiring leader slows everyone, and so does a change at the front, briefly
+ let v=(.8+.25*rhythm)*(1-.07*hurt-.05*spent)*(G.boost>0?1.2:1)*(1+.075*(G.fan||0)-.035*(G.snug||0)+.015*(G.slip||0)+tailw*(.03+.2*(G.fan||0)))*(1-head*(.04+.055*alone)*(1-.72*(G.snug||0)+.5*(G.fan||0)))*(1-.08*clamp((30-leader(G).st)/15,0,1))*(leader(G).worn?.84:1)*(G.t-(G.chg??-9)<2?.8:1);   // a tiring leader slows everyone, and so does a change at the front, briefly
  {const L=leader(G);v*=G.sk.v*L.k.v*(suited(G,L)?1.05:1)*(G.surge?SURGE.boost:1)}
- {const A=air(G,G.p+1,1),g=PACE.gain+(PACE.wind-PACE.gain)*A.w-(PACE.gain-PACE.tail)*Math.min(1,A.f+A.r*.5);v*=1+g*(paceOf(G)-1)}
+ v*=1+PACE.gain*(paceOf(G)-1);
  G.v+=(v-G.v)*Math.min(1,dt*2);G.p+=dt*base*G.v;
  if(!R&&!G.done&&tail(G)>=G.total)G.done=true;
 }
 /* ---- what phones tell each other ---- */
 const r2=x=>Math.round(x*100)/100,num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
 const goodOrder=o=>Array.isArray(o)&&o.length===4&&[0,1,2,3].every(i=>o.includes(i));
-const snap=G=>[r2(G.t),r2(G.ph),r2(G.p),r2(G.v),r2(G.boost),G.ord,[Math.round(G.meter),G.surge,G.surges],G.together,G.b.map(b=>[b.lane,r2(b.off),Math.round(b.st),b.sig||0,0,r2(b.rh)]),r2(G.bpm)];
+const snap=G=>[r2(G.t),r2(G.ph),r2(G.p),r2(G.v),r2(G.boost),G.ord,[Math.round(G.meter),G.surge,G.surges],G.together,G.b.map(b=>[b.lane,r2(b.off),Math.round(b.st),b.sig||0,0,r2(b.rh)]),r2(G.bpm),[G.call.k,spots(G),r2(G.call.p),r2(G.call.ph)]];
 function applySnap(G,S,late){ // a guest's flight is steered gently toward the host's
  const base=TU.bpm/60,bps=G.bpm/60,mineToSet=G.me>=0&&G.ord[0]===G.me;if(!Array.isArray(S)||!Array.isArray(S[8])||S[8].length!==4)return;
  const v=num(S[3],0,3,1),dp=num(S[1],0,9999,G.ph)+late*bps-G.ph,dq=num(S[2],0,9999,G.p)+late*base*v-G.p;if(!mineToSet){G.bpm=num(S[9],20,300,G.bpm);G.ph+=Math.abs(dp)>1?dp:dp*.2}G.p+=Math.abs(dq)>3?dq:dq*.25;G.v=v;G.boost=num(S[4],-9e9,9,0);
  if(goodOrder(S[5])&&!(G.mine>G.t))G.ord=S[5].slice();if(Array.isArray(S[6])){G.meter=num(S[6][0],0,100,0);G.surge=S[6][1]?1:0;const k=num(S[6][2],0,99,0)|0;if(k>G.surges){G.surges=k;G.ev.push({t:'surge'})}}const tg=num(S[7],0,99,0)|0;if(tg>G.together){G.together=tg;G.ev.push({t:'one',e:nextSky(G)||G.course[0]})}
+ if(Array.isArray(S[10])&&!(G.mineC>G.t)){const [k,L,p,ph]=S[10];if(['Cruise','Tuck',...Object.keys(CALLS)].includes(k)&&Array.isArray(L)&&L.length===4){if(k!==G.call.k)G.ev.push({t:'call',k});G.call={k,L:L.map(l=>num(l,0,2,1)|0),p:num(p,0,9999,0),ph:num(ph,0,9999,0),by:G.ord[0]}}}
  S[8].forEach((q,i)=>{const b=G.b[i];b.st+=(num(q[2],0,100,b.st)-b.st)*.5;if(b.you)return;b.lane=num(q[0],0,2,1)|0;b.tx=num(q[1],-14,4,0);const g=num(q[3],-1,1,0)|0;if(g&&!b.sig)b.sigT=G.ph;b.sig=g||null;b.rh=num(q[5],0,1,.8)})}
 const report=(G,C)=>{const b=G.b[G.me];return [b.lane,r2(b.off),r2(b.rh),b.sig||0,r2(C.cost),G.bumps,b.on,b.taps,r2(G.bpm),r2(G.ph)]};
 function applyReport(G,i,q,M){ // the host takes each person's own flying as true, and works out stamina itself
  const b=G.b[i];if(!b||b.you||!Array.isArray(q))return;b.net=true;b.lane=num(q[0],0,2,b.lane)|0;b.q=[];b.tx=num(q[1],-14,4,0);b.rh=num(q[2],0,1,.5);
- const g=num(q[3],-1,1,0)|0;if(g&&!b.sig){b.sigT=G.ph;sign(G,b,g)}b.sig=g||null;const c=num(q[4],-9e5,9e5,0);b.st=clamp(b.st+clamp(c-(M.cost||0),-40,10),0,100);M.cost=c;
+ const g=num(q[3],-1,1,0)|0;if(g&&!b.sig){b.sigT=G.ph}b.sig=g||null;const c=num(q[4],-9e5,9e5,0);b.st=clamp(b.st+clamp(c-(M.cost||0),-40,10),0,100);M.cost=c;
  {const on=num(q[6],0,9999,0),n=num(q[7],0,9999,0),h=clamp(on-(M.on||0),0,6),m=clamp(n-(M.n||0)-(on-(M.on||0)),0,6);for(let j=0;j<h;j++)beat(G,b,true);for(let j=0;j<m;j++)beat(G,b,false);M.on=on;M.n=n}
  if(leader(G)===b&&Number.isFinite(q[8])){G.bpm=clamp(q[8],TU.bpm*PACE.lo,TU.bpm*PACE.hi);const d=num(q[9],0,9999,G.ph)+.08*G.bpm/60-G.ph;G.ph+=Math.abs(d)>1?d:d*.4}
  const k=num(q[5],0,999,0);if(k>(M.bumps||0)){const o=ahead(G,b);if(o){o.st=Math.max(0,o.st-4);o.wob=1}G.bumps+=k-(M.bumps||0);M.bumps=k}}
@@ -340,7 +365,7 @@ const fit=cv=>{const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.cli
 
 
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let S={tu:{...T0},snd:true,mode:'normal',name:'',line:['goose','swift','barhead','albatross'],you:1,diff:'easy',bird:''};try{const o=JSON.parse(localStorage.getItem('flock-heights-2')||'null');if(o)S={...S,...o,tu:{...T0,...o.tu}};if(!(Array.isArray(S.line)&&S.line.length===4&&S.line.every(i=>BIRDS[i])))S.line=['goose','swift','barhead','albatross'];if(!BIRDS[S.bird])S.bird=''}catch(e){}
+let S={tu:{...T0},snd:true,mode:'normal',name:'',line:['goose','swift','barhead','albatross'],you:1,diff:'easy',bird:''};try{const o=JSON.parse(localStorage.getItem('flock-heights-2')||'null');if(o)S={...S,...o,tu:{...T0,...o.tu}};if(!(Array.isArray(S.line)&&S.line.length===4&&S.line.every(i=>BIRDS[i])))S.line=['goose','swift','barhead','albatross'];if(!BIRDS[S.bird])S.bird='';if(!S.pad){if(o&&o.tut)S.tut=false;S.pad=1}}catch(e){}
 const save=()=>{try{localStorage.setItem('flock-heights-2',JSON.stringify(S))}catch(e){}};
 const TT=[['warn','How early the leader sees it',4,16,1,v=>v+' beats'],['calm','Calm in between',4,24,1,v=>v+' beats'],['len','How long each one lasts',4,16,1,v=>v+' beats'],['bpm','Speed of the beat',60,120,2,v=>v+' a minute'],['win','Room for error on the beat',.6,1.8,.1,v=>Math.round(v*100)+'%']];
 const tunes=()=>{$('tunes').innerHTML=TT.map(([k,n,a,b,s,f])=>`<div class="tune"><label for="t-${k}">${n}</label><output id="o-${k}">${f(S.tu[k])}</output><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}" value="${S.tu[k]}"></div>`).join('')};
@@ -389,9 +414,9 @@ function begin(go){noTut();NG=go||null;hard=(go?go.mode:S.mode)==='hard';C2={cos
  FL=[0,1].map(f=>makeGame(tu,Math.random,{me:f===mf?seat&3:-1,people:ppl.slice(f*4,f*4+4),line:bd.slice(f*4,f*4+4),seed,remote:!!go&&!go.host,skill:f===mf||ppl.slice(f*4,f*4+4).some(Boolean)?SK.mate:SK[df]||SK.medium}));G=FL[mf];R=FL[1-mf];
  gains=G.course.map(()=>0);lastGap=laneG=trend=crossed=0;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){AC=null}
  $('race').classList.toggle('bare',hard);inset();awake();guard();$('lobby').hidden=true;$('race').hidden=false;$('over').hidden=true;view=1;amb=flashT=0;$('shp').hidden=true;$('ban').style.opacity=0;cd=3;cs=-1;paused=false;flash=bub=msg=null;bk='';last=performance.now();cancelAnimationFrame(run);run=requestAnimationFrame(frame)}
-function frame(t){run=requestAnimationFrame(frame);if(NG&&netFrame(t))return;const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(paused||G.done&&!$('over').hidden)return;
+function frame(t){run=requestAnimationFrame(frame);if(TOUR){tourFrame(t);return}if(NG&&netFrame(t))return;const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(paused||G.done&&!$('over').hidden)return;
  if(cd>0){cd-=dt;const n=Math.ceil(cd);if(n!==cs){cs=n;$('count').textContent=n>0?n:'';snd(n>0?440:880,.15,.15)}draw(0);strip(0);banner();return}
- for(let q=dt;q>1e-6;q-=.02){const h=Math.min(.02,q);step(G,h);if(R)step(R,h)}
+ for(let q=dt;q>1e-6;q-=.02){const h=Math.min(.02,q);if(R){draft(G,R);draft(R,G)}step(G,h);if(R)step(R,h)}
  if(T)coach(dt);if(R){const g=gapNow(),i=G.course.findIndex(e=>G.p<e.b+2);gains[i<0?G.course.length-1:i]+=g-lastGap;lastGap=g;R.ev.splice(0).forEach(e=>{if(e.t==='surge')say('Rivals are surging',1)});if(!crossed&&G.p>=G.total){crossed=1;say('Get everyone across!')}}
  events();banner();draw(dt);strip(dt);
  if(!NG||NG.host){if(G.done||R&&R.done){const w=G.done&&R?.done?gapNow()>=0:G.done;G.done=true;if(NG){const mf=FL.indexOf(G);NG.end([outcome(FL[0]),outcome(FL[1])],w?mf:1-mf)}finish(w)}}
@@ -402,44 +427,63 @@ let wornSaid=0;function events(){const me0=G.b[G.me];if(me0&&!T){if(me0.worn&&!w
  if(e.t==='see')snd(300,.35,.16,'sine',200);
  if(e.t==='lead'){if(!e.from.you)say(e.b.you?`${e.from.n} dropped back. You lead`:`${e.b.n} leads`);snd(e.b.you?660:520,.22,.18,'sine',880)}
  if(e.t==='surge'){say('Flock surge! Keep the beat');[523,659,784,1047].forEach((f,n)=>setTimeout(()=>snd(f,.25,.16,'triangle'),n*70))}
+ if(e.t==='call'){if(!e.same)CB={k:e.k,a:1.7};if(!e.same&&!leader(G).you)[620,820].forEach((f,i)=>setTimeout(()=>snd(f,.12,.17,'triangle'),i*90))}
+ if(e.t==='form'&&e.f!=='Cruise')say(e.f==='V'?'V! Flying faster':'Tucked in. Recovering');
  if(e.t==='bump'){say(`Bumped ${e.o.n}`,1);snd(110,.2,.3,'square',60)}
- if(e.t==='one'){say(e.e.want==='Line'?'Tight line!':e.e.want==='Flying V'?'Flying V!':e.e.want==='Pairs'?'Through the gaps!':'Clear air!');[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.22,.16,'triangle'),i*70))}}}
-const SAY={Line:'Line up',Pairs:'Pairs: two high, two low','Flying V':'Flying V',Low:'Everyone low',High:'Everyone high'},SL={Line:[1,1,1,1],Pairs:[2,2,0,0],'Flying V':[1,1,2,0],Low:[0,0,0,0],High:[2,2,2,2]};
+ if(e.t==='one'){if(!e.e.z.includes('s'))return;say('Dodged it!');[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.22,.16,'triangle'),i*70))}}}
+const SAY={Line:'Line up',Pairs:'Split','Flying V':'Flying V',Low:'Everyone low',High:'Everyone high'},SL={Line:[1,1,1,1],Tuck:[1,1,1,1],Pairs:[2,2,0,0],'Flying V':[1,1,2,0],Low:[0,0,0,0],High:[2,2,2,2]};
 function shape(q,k){const [c,w,h]=fit(q),L=SL[k],n={},u=h/84;c.strokeStyle='#ffffff30';c.lineWidth=1.5;c.setLineDash([2,6]);for(const l of[0,1,2]){c.beginPath();c.moveTo(6,h/2+(1-l)*25*u);c.lineTo(w-6,h/2+(1-l)*25*u);c.stroke()}c.setLineDash([]);
- L.forEach((l,i)=>{const m=n[l]=(n[l]||0)+1;bird(c,w-21*u-(m-1)*25*u-(k==='Flying V'&&l!==1?42*u:0),h/2+(1-l)*25*u,8.6*u,['goose','swift','barhead','albatross'][i],.12)})}
+ L.forEach((l,i)=>{const m=n[l]=(n[l]||0)+1;bird(c,w-21*u-(m-1)*(k==='Tuck'?18:25)*u-(k==='Flying V'&&l!==1?42*u:0),h/2+(1-l)*25*u,8.6*u,['goose','swift','barhead','albatross'][i],.12)})}
 let hard=false;
-const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1),HT=['low','in the middle','high'];
-function plan(e){if(e.as&&e.asL===G.ord[0])return e.as;const L=leader(G),fix=[];if(e.want==='Line')fix[L.i]=L.lane;e.asL=L.i;return e.as=form(G,e,fix)}
-function call(e){ // the words a leader can say out loud, with the names of the people in the flock
- const L=plan(e),me=G.me,who=l=>G.b.filter(b=>b.i!==me&&b.person&&L[b.i]===l).map(b=>b.who),any=G.b.some(b=>b.i!==me&&b.person);
- if(e.want==='Low'||e.want==='High')return SAY[e.want];if(e.want==='Line')return 'Line up behind me';if(!any)return e.want==='Pairs'?'Two high, two low':'Flying V';
- if(e.want==='Pairs'){const l=L[me],a=who(l),o=who(l?0:2);return [a.length?`${list(a)} ${HT[l]} with me`:'',o.length?`${list(o)} ${HT[l?0:2]}`:''].filter(Boolean).join(', ')}
- return 'Flying V! '+[[2,'high'],[0,'low'],[1,'behind me']].map(([l,t])=>who(l).length?`${list(who(l))} ${t}`:'').filter(Boolean).join(', ')}
+const WORD={Low:'Low!',High:'High!',Line:'Line!',Pairs:'Split!','Flying V':'V!'};let CI=null;
+function plan(e){if(e.as&&e.asL===G.ord.join())return e.as;e.asL=G.ord.join();return e.as=jobs(G,e,e.want==='Line'?leader(G).lane:undefined)}
 let called=-1;
-function banner(){const e=nextSky(G),to=e?e.a-G.p:99,el=$('ban'),b=el.children[1],L=leader(G).you,on=!hard&&cd<=0&&L&&e&&to<=TU.warn&&G.p<e.a+2,tired=cd<=0&&L&&G.b[G.me].st<33,ok=on&&fits(G,e),dl=on?plan(e)[G.me]-G.b[G.me].lane:0,k=hard?'':on?`e${e.i}|${ok}|${dl}|${G.ord[0]}`:cd>0?'s':tired?'t':'';
- if(on)$('tm').style.transform=`scaleX(${clamp(to/TU.warn,0,1)})`;if(k===bk)return;const same=on&&bk.split('|')[0]===k.split('|')[0];bk=k;const people=on&&G.b.some(q=>q.i!==G.me&&q.person);
- const put=()=>{if(bk!==k)return;el.classList.toggle('call',on);el.classList.toggle('fit',on&&ok);$('shp').hidden=!on;if(on)shape($('shp'),e.want);
-  b.children[0].textContent=on?(ok?'In shape. Hold it!':people?`“${call(e)}!”`:call(e)):tired?'You\'re tiring':leader(G).you?'You lead first':`${leader(G).n} leads first`;
-  b.children[1].textContent=on&&!ok?(dl?`You: swipe ${dl>0?'up':'down'} ${Math.abs(dl)>1?'four times':'twice'}`:people?'You\'re already in place':'They\'re moving into place'):'';
-  b.children[2].textContent=on?`${e.n}. ${SUIT[e.n]===leader(G).k.c?'You\'re the best leader':`${CATS[SUIT[e.n]]}s lead best`}`:tired?'Swipe left to drop back':leader(G).you?(NG?'You see what\'s coming. Call it out!':'Your flock reads your first move'):(NG?'Listen for the call':'Watch where they go');el.style.opacity=1};
- if(on&&called!==e.i+'/'+G.ord[0]){called=e.i+'/'+G.ord[0];if(!ok){[660,880].forEach((f,i)=>setTimeout(()=>snd(f,.16,.2,'triangle'),i*110));try{navigator.vibrate?.(70)}catch(x){}}}
- if(same||on){put();return}el.style.opacity=0;if(k)setTimeout(put,150);else setTimeout(()=>{if(bk===k)el.classList.remove('call','fit')},400)}
-function ghosts(c,w,s,lx,unit,top,lh,now,wide){ // only on the leader's screen: where everyone should end up
- const e=nextSky(G);if(hard||cd>0||!leader(G).you||!e)return;const to=e.a-G.p;if(to>TU.warn||to<-1||fits(G,e))return;const L=plan(e),l0=L[G.ord[0]],v=e.want==='Flying V',n={},a=clamp((TU.warn-to)*1.5,0,1);
- for(const i of G.ord){const b=G.b[i],l=L[i],k=n[l]=(n[l]||0)+1;if(b.lane===l)continue;const x=lx+(-(k-1)*GAP-(l!==l0?(v?GAP*1.75:1.7):0))*unit,y=top+lh*(2.5-l),q=still?.6:.5+.25*Math.sin(now*5);
-  c.save();c.globalAlpha=a*.75;c.setLineDash([3,7]);c.lineCap='round';c.lineWidth=3;c.strokeStyle=b.you?'#ffe066':'#fff';c.beginPath();c.moveTo(b.sx,b.sy+(l>b.lane?-s*1.5:s*2.6));c.lineTo(x,y+(l>b.lane?s*1.5:-s*1.5));c.stroke();c.setLineDash([]);c.globalAlpha=a*q;bird(c,x,y,s,b.id,.12);c.globalAlpha=a;
-  c.lineWidth=2.5;c.setLineDash([6,5]);c.beginPath();c.ellipse(x,y,s*2,s*1.25,0,0,7);c.stroke();c.setLineDash([]);if(e.want!=='Pairs'&&!v&&!b.you){c.restore();continue}c.font='700 15px "Barlow Condensed",sans-serif';c.textAlign='center';const t=b.you?'You':b.who||b.n,W=c.measureText(t).width+12;c.fillStyle=b.you?'#ffe066':'#ffffffe6';c.beginPath();c.roundRect(x-W/2,y+s*1.25-3,W,19,5);c.fill();c.fillStyle='#0c2f3a';c.fillText(t,x,y+s*1.25+11);c.restore()}}
+function banner(){const el=$('ban'),b=el.children[1],k=cd>0&&!hard?'s'+G.ord[0]:'';if(k===bk)return;bk=k;$('shp').hidden=true;if(k){b.children[0].textContent=leader(G).you?'You lead first':`${leader(G).n} leads first`;b.children[1].textContent='';b.children[2].textContent=leader(G).you?'Make the calls':'Follow the yellow arrows'}el.style.opacity=k?1:0}
+const WX={storm:['#5866a8','Storm'],wind:['#e3a45f','Headwind'],tail:['#2fae97','Tailwind'],warm:['#ffd45e','Warm air']},kind=e=>e.z.includes('s')?'storm':e.n==='Headwind'?'wind':e.n==='Tailwind'?'tail':'warm',NAME={Low:'Low',High:'High',Pairs:'Split',Tuck:'Tuck',V:'V',Cruise:'Line'};
+function wico(c,k,x,y,r){ // one small picture per kind of weather, used everywhere it is mentioned
+ c.lineCap=c.lineJoin='round';if(k==='storm'){c.fillStyle='#fff';for(const [dx,dy,q] of[[-.5,0,.42],[.05,-.28,.55],[.55,.02,.4]]){c.beginPath();c.arc(x+dx*r,y+dy*r-r*.1,q*r,0,7);c.fill()}c.fillStyle='#ffe066';c.beginPath();c.moveTo(x+r*.15,y+r*.1);c.lineTo(x-r*.28,y+r*.62);c.lineTo(x+r*.02,y+r*.6);c.lineTo(x-r*.12,y+r*1.02);c.lineTo(x+r*.38,y+r*.42);c.lineTo(x+r*.08,y+r*.44);c.closePath();c.fill();return}
+ c.strokeStyle=k==='warm'?'#0c2f3a':'#fff';c.lineWidth=Math.max(2,r*.26);for(const o of[-.34,.34]){c.beginPath();if(k==='warm'){c.moveTo(x-r*.5,y+o*r+r*.22);c.lineTo(x,y+o*r-r*.22);c.lineTo(x+r*.5,y+o*r+r*.22)}else{const g=k==='tail'?1:-1;c.moveTo(x+o*r-g*r*.22,y-r*.5);c.lineTo(x+o*r+g*r*.22,y);c.lineTo(x+o*r-g*r*.22,y+r*.5)}c.stroke()}}
+const chip=q=>{const [c,w,h]=fit(q),k=q.dataset.w;c.fillStyle=WX[k][0];c.beginPath();c.roundRect(0,0,w,h,7);c.fill();wico(c,k,w/2,h/2,h*.33)};
+let PL=null,plk='',CB=null;
+function pill(c,w,h,wide,now){ // the one line that says what's next, in the same colour as the route
+ PL=null;if(hard||cd>0||T||!R&&!TOUR)return;const e=nextSky(G),to=e?e.a-G.p:99,L=leader(G).you,a=avgSt(G),left=1-G.p/G.total;let k,t,x,f=0;
+ if(e&&to<=TU.warn+2&&G.p<e.b-1){k=kind(e);const rec=NAME[e.want]||'';f=to>0?clamp(1-to/(TU.warn+2),0,1):1;t=to>1?`${WX[k][1]} in ${Math.max(10,Math.round(to*MET/10)*10)} m`:WX[k][1];x=k==='storm'?(DODGE.includes(G.call.k)?(L||spots(G)[G.me]===G.b[G.me].lane?'Hold your spot':'Follow your arrows'):L?`Call ${rec}`:'Wait for the call'):k==='wind'?(to>4?'Tuck soon':'Tuck in'):k==='tail'?(to>4?'V soon':'V flies fastest'):to>4?'Rest soon':'Tuck in and rest'}
+ else if(L&&G.b[G.me].st<33){k='you';t='You\'re tiring';x='Swipe left'}
+ else if(left<.17&&G.call.k!=='V'&&a>20){k='go';t='Final stretch';x='Time for a V'}
+ else if(a<40&&G.call.k!=='Tuck'){k='low';t='Team is tired';x='Tuck and recover'}
+ else if(G.slip>.5){k='slip';t='In their slipstream';x='Resting faster'}
+ if(!k){plk='';return}const key=k+(e?e.i:'')+L;if(key!==plk){plk=key;if(L&&k==='storm'){[660,880].forEach((q,i)=>setTimeout(()=>snd(q,.16,.2,'triangle'),i*110));try{navigator.vibrate?.(70)}catch(z){}}}
+ const col=WX[k]?WX[k][0]:k==='go'?'#e8402c':k==='slip'?'#5a3f86':'#0c2f3a',ink=k==='warm'?'#0c2f3a':'#fff',F=17;c.font=`800 ${F+2}px "Barlow Condensed",sans-serif`;c.textAlign='left';const w1=c.measureText(t).width;c.font=`700 ${F}px "Barlow Condensed",sans-serif`;const w2=c.measureText(x).width,ic=WX[k]?34:12,W=ic+w1+w2+34,H=32,X=10,Y=(wide?56:80)+SF.t;
+ c.save();c.fillStyle=col;c.beginPath();c.roundRect(X,Y,W,H,10);c.fill();c.strokeStyle='#ffffffb0';c.lineWidth=1.5;c.stroke();c.clip();if(WX[k]){c.fillStyle='#ffffff55';c.fillRect(X,Y+H-4,W*f,4);wico(c,k,X+19,Y+15,9)}c.restore();
+ c.fillStyle=ink;c.font=`800 ${F+2}px "Barlow Condensed",sans-serif`;c.fillText(t,X+ic,Y+21);c.globalAlpha=.45;c.fillRect(X+ic+w1+9,Y+8,1.5,H-17);c.globalAlpha=1;c.font=`700 ${F}px "Barlow Condensed",sans-serif`;c.fillText(x,X+ic+w1+19,Y+21);PL=[X,Y,W,H]}
+/* ---------- the leader's call pad: every direction means what it says ---------- */
+const DIRS={High:[0,-1],Low:[0,1],Tuck:[-1,0],V:[1,0]},MINI={Cruise:[[-10.5,0],[-3.5,0],[3.5,0],[10.5,0]],High:[[-9,-4],[-3,-4],[3,-4],[9,-4]],Low:[[-9,4],[-3,4],[3,4],[9,4]],Tuck:[[-7,0],[-2.4,0],[2.4,0],[7,0]],V:[[8,0],[1,0],[-6,-7],[-6,7]],Pairs:[[5,-6],[-2,-6],[5,6],[-2,6]]};
+const middle=()=>T?(T.L.pad==='Pairs'?'Pairs':'Cruise'):G.call.k==='Pairs'?'Pairs':hard?(G.call.k==='Cruise'?'Pairs':'Cruise'):recommend()==='Pairs'?'Pairs':'Cruise';   // the middle brings everyone back into line, and offers Split when a storm needs one
+function recommend(){const e=nextSky(G),to=e?e.a-G.p:99,k=goodCall(G,e,to,true);return k}
+function pad(now){const q=$('pad'),on=!!(leader(G).you&&cd<=0&&!G.done&&(!T||T.L.pad||T.i>PADAT));if(q.hidden===on)q.hidden=!on;if(!on||q.clientWidth<40)return;const [c,w]=fit(q),R0=w/2,rec=T?T.L.pad:hard?'':recommend(),cur=G.call.k,puls=still?1:.72+.28*Math.sin(now*7);
+ c.save();c.translate(R0,R0);c.fillStyle='#0c2f3ae6';c.beginPath();c.arc(0,0,R0-2,0,7);c.fill();c.strokeStyle='#ffffff66';c.lineWidth=2;c.stroke();
+ for(const k of['High','V','Low','Tuck']){const a=Math.atan2(DIRS[k][1],DIRS[k][0]),hot=k===rec&&k!==cur;if(k===cur||hot){c.globalAlpha=hot?puls:1;c.fillStyle=k===cur?'#7dffd8':'#ffe066';c.beginPath();c.arc(0,0,R0-5,a-Math.PI/4+.03,a+Math.PI/4-.03);c.arc(0,0,31,a+Math.PI/4-.05,a-Math.PI/4+.05,true);c.closePath();c.fill();c.globalAlpha=1}}
+ c.strokeStyle='#ffffff30';c.lineWidth=1.5;for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;c.beginPath();c.moveTo(Math.cos(a)*31,Math.sin(a)*31);c.lineTo(Math.cos(a)*(R0-5),Math.sin(a)*(R0-5));c.stroke()}
+ const mid=middle();{const hot=rec===mid&&cur!==mid;c.globalAlpha=hot?puls:1;c.fillStyle=cur===mid?'#7dffd8':hot?'#ffe066':'#2a4d59';c.beginPath();c.arc(0,0,28,0,7);c.fill();c.globalAlpha=1}
+ for(const k of[...Object.keys(DIRS),mid]){const D=DIRS[k]||[0,0],lit=k===cur||k===rec,x=D[0]*(R0*.67),y=D[1]*(R0*.67);c.fillStyle=lit?'#0c2f3a':'#fff';MINI[k].forEach(([dx,dy],i)=>{c.beginPath();c.arc(x+dx,y+dy*.8-7,i?2.5:3.2,0,7);c.fill()});c.font='800 16px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillText(NAME[k],x,y+(k==='V'||k==='Pairs'?14:k==='Cruise'?10:12))}c.restore()}
+function doCall(k){if(!live()||!leader(G).you||T&&T.L.pad&&k!==T.L.pad)return;const was=G.call.k;if((DODGE.includes(k)||k==='Cruise')&&k===was)return;const q=callUp(G,k);if(NG)NG.now=1;if(G.remote){G.mineC=G.t+.8;up('cal',{to:q})}snd({High:760,Low:380,V:660,Tuck:460,Pairs:560,Cruise:420}[q],.14,.2,'triangle');try{navigator.vibrate?.(20)}catch(e){}}
+$('pad').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=$('pad').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;doCall(Math.hypot(x,y)<30?middle():Math.abs(x)>Math.abs(y)?(x>0?'V':'Tuck'):y<0?'High':'Low')});
+function calls(c,w,h,s,now,dt){ // everyone sees the call over the leader, and yellow arrows for their own move
+ if(CB&&(CB.a-=dt)>0&&!hard){const b=leader(G),t=NAME[CB.k]+'!';c.save();c.globalAlpha=clamp(CB.a*3,0,1);c.font='800 27px "Barlow Condensed",sans-serif';const W=c.measureText(t).width+24,x=clamp(b.sx-W/2,8,w-W-8),up=b.sy-s*2-40,y=up<70+SF.t?b.sy+s*1.15+32:up;c.fillStyle='#ffe066';c.strokeStyle='#0c2f3a';c.lineWidth=3;c.beginPath();c.roundRect(x,y,W,36,12);c.stroke();c.fill();c.fillStyle='#0c2f3a';c.textAlign='center';c.fillText(t,x+W/2,y+27);c.restore()}
+ const me=G.b[G.me],d=leader(G)===me?0:spots(G)[G.me]-me.lane;G.apart=d?(G.apart||0)+dt:0;if(hard||cd>0||G.apart<.15||T&&T.L.noArrow)return;const g=Math.sign(d),n=Math.abs(d)*2-(me.sig===g?1:0),q=still?0:Math.sin(now*8)*3;c.save();c.lineCap=c.lineJoin='round';
+ for(let j=0;j<n;j++){const ax=me.sx+s*3,ay=me.sy-g*(j*14-(n-1)*7+q);for(const [col,lw] of[['#0c2f3a',11],['#ffe066',6]]){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(ax-12,ay+g*5.5);c.lineTo(ax,ay-g*6.5);c.lineTo(ax+12,ay+g*5.5);c.stroke()}}c.restore()}
+
 const YOU='#ff6a54',RIV='#b48be0',LC={'Storm above':'#7d8bab','Storm below':'#7d8bab','Storm with gaps':'#9a8fc0','Headwind':'#e2b98f','Tailwind':'#a9e0d4','Warm air':'#ffe08a'};
 function others(c,w,h,s,X,top,lh,wide,now,dt){ // the other flock flies the same sky, further away
  const z=s*.52,x0=X(R.p),L=R.ord[0];
  for(const b of R.b){b.px=(b.px??b.x)+(b.x-(b.px??b.x))*Math.min(1,dt*6);const x=x0+b.px*z*1.25,y=top+lh*(1+(1-b.y)*.2)+(still?0:Math.sin(now*1.1+b.i*1.9)*2);if(x<-40||x>w+40)continue;
   if(R.surge||R.boost>0){c.strokeStyle='#ffffff90';c.lineWidth=2;for(const n of[-.5,.4]){c.beginPath();c.moveTo(x-z*1.6,y+n*z);c.lineTo(x-z*(2.6+(still?0:(now*3+n)%1)),y+n*z);c.stroke()}}
-  bird(c,x,y,z,b.id,R.ph+b.i*.12,.8)}
+  b.rx0=x;b.ry0=y;bird(c,x,y,z,b.id,R.ph+b.i*.12,.8)}
  if(hard)return;const g=Math.round(Math.abs(gapNow())),off=x0>w+10?1:x0<-10?-1:0,t=off>0?`Rivals ${g} m ahead`:off<0?`Rivals ${g} m back`:'Rivals';c.font='600 15px Barlow,sans-serif';c.textAlign='center';const tw=c.measureText(t).width+(off?34:16),lx=x0+R.b[L].px*z*1.25,x=off?clamp(x0,tw/2+8,w-tw/2-8):clamp(lx+z*2+tw/2,tw/2+8,w-tw/2-8),y=top+lh*(off?1:1+(1-R.b[L].y)*.2)+6;
  c.fillStyle='#4c3170d9';c.beginPath();c.roundRect(x-tw/2,y-16,tw,22,7);c.fill();c.fillStyle='#fff';c.fillText(t,x-(off?off*7:0),y);if(off){const ax=x+off*(tw/2-9);c.beginPath();c.moveTo(ax+off*4,y-5);c.lineTo(ax-off*4,y-10);c.lineTo(ax-off*4,y);c.fill()}}
 function surgeLine(c,s,now,dt){ // clear, then pale yellow, pale blue when nearly full, glowing white in a surge
  G.fill=(G.fill||0)+(G.meter-(G.fill||0))*Math.min(1,dt*7);G.glow=(G.glow||0)+((G.surge?1:0)-(G.glow||0))*Math.min(1,dt*4);if(hard&&G.glow<.05)return;
- const P=[...G.ord].reverse().map(i=>[G.b[i].sx,G.b[i].sy]),f=G.fill,mix=(a,b,t)=>a.map((v,n)=>v+(b[n]-v)*t),W=[255,255,255,.55],Y=[255,240,160,.95],Z=[170,226,255,1],C=f<30?W:f<45?mix(W,Y,(f-30)/15):f<72?Y:f<82?mix(Y,Z,(f-72)/10):Z;
+ const P=[...G.ord].reverse().map(i=>[G.b[i].sx,G.b[i].sy]),f=G.fill,VV=(()=>{if((G.fan||0)>.6){const l=leader(G),hi=G.b.find(b=>b.lane===2),lo=G.b.find(b=>b.lane===0);if(hi&&lo){const m=[l.sx,l.sy];P.splice(0,4,[lo.sx,lo.sy],m,m,[hi.sx,hi.sy])}}else if(shapeOf(G)==='Pairs'){const q=[...G.b].sort((a,b)=>a.lane-b.lane||(a.lane?b.sx-a.sx:a.sx-b.sx));P.splice(0,4,...q.map(b=>[b.sx,b.sy]))}})(),mix=(a,b,t)=>a.map((v,n)=>v+(b[n]-v)*t),W=[255,255,255,.55],Y=[255,240,160,.95],Z=[170,226,255,1],C=f<30?W:f<45?mix(W,Y,(f-30)/15):f<72?Y:f<82?mix(Y,Z,(f-72)/10):Z;
  const path=n=>{c.beginPath();c.moveTo(...P[0]);for(let j=1;j<=3;j++){const q=clamp(n-j+1,0,1);if(q<=0)break;c.lineTo(P[j-1][0]+(P[j][0]-P[j-1][0])*q,P[j-1][1]+(P[j][1]-P[j-1][1])*q)}c.stroke()};c.lineCap=c.lineJoin='round';
  if(!hard){c.strokeStyle='#ffffff26';c.lineWidth=2;path(3);if(G.glow>.02){c.strokeStyle=`rgba(255,255,255,${G.glow*.16})`;c.lineWidth=18;path(3);c.strokeStyle=`rgba(255,255,255,${G.glow*.3})`;c.lineWidth=9;path(3)}
   if(f>1){c.strokeStyle='#0c2f3a4d';c.lineWidth=6;path(G.surge?3:f/100*3);c.strokeStyle=G.surge?'#fff':`rgba(${C[0]|0},${C[1]|0},${C[2]|0},${C[3]})`;c.lineWidth=G.surge?4:3;path(G.surge?3:f/100*3)}}
@@ -449,20 +493,22 @@ function strip(dt){if(!R||hard||T)return;const g=gapNow(),ta=clamp(tail(G)/G.tot
  gapA-=dt;if(gapA<=0){gapA=.4;const v=laneG-trend;trend=laneG;const ab=Math.abs(laneG),t=(ab<6?'Neck and neck':laneG>0?`You lead by ${ab.toFixed(0)} m`:`Rivals lead by ${ab.toFixed(0)} m`)+'|'+(cd>0?'Both flocks ready':Math.abs(v)<.12?'Holding steady':laneG>0?(v>0?'Pulling away':'They\'re closing'):v>0?'You\'re closing':'They\'re pulling away');if(t!==gapT){gapT=t;const [a,b]=t.split('|');$('gap').innerHTML=`${a}<small>${b}</small>`}}
  {const [c,w,h]=fit($('lead')),y=h/2,d=laneG<0?-1:1,half=Math.min(w*.4,150)*Math.min(1,Math.abs(laneG)/90)+13,ax=w/2+d*half,bx=w/2-d*half;c.lineCap='round';c.strokeStyle='#ffffff3d';c.lineWidth=2;c.setLineDash([1,7]);c.beginPath();c.moveTo(14,y);c.lineTo(w-14,y);c.stroke();c.setLineDash([]);
   c.strokeStyle=d>0?YOU:RIV;c.lineWidth=5;c.beginPath();c.moveTo(ax,y);c.lineTo(bx,y);c.stroke();for(const [x,q,col] of [[bx,R,RIV],[ax,G,YOU]]){c.fillStyle=col;c.beginPath();c.arc(x,y,12,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();bird(c,x-2,y+2,4.4,leader(q).id,.12)}}
- {const [c,w,h]=fit($('track')),x0=9,W=w-26,base=h-2,H=h-17,X=p=>x0+p*W,top=p=>base-H*(.35+.35*wave(p*26));   // weather you've been through is coloured in; what's ahead stays the leader's secret
-  c.fillStyle='#ffffff4d';c.beginPath();c.moveTo(x0,base);for(let x=x0;x<=X(1);x+=2)c.lineTo(x,top((x-x0)/W));c.lineTo(X(1),base);c.fill();
-  for(const e of G.course){const a=X(e.a/G.total),b=X(Math.min(e.b,G.p)/G.total);if(b<=a)continue;c.fillStyle=LC[e.n];c.beginPath();c.moveTo(a,base);for(let x=a;x<b;x+=2)c.lineTo(x,top((x-x0)/W));c.lineTo(b,top((b-x0)/W));c.lineTo(b,base);c.fill()}
-  c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(X(1)+2,base);c.lineTo(X(1)+2,2);c.stroke();for(let n=0;n<6;n++){c.fillStyle=(n%3+(n/3|0))%2?'#0c2f3a':'#fff';c.fillRect(X(1)+3+n%3*3.4,2+(n/3|0)*4,3.4,4)}
-  for(const [p,col,q] of [[tb,RIV,5],[ta,YOU,7]]){const x=X(p),y=top(p)-q-4;c.strokeStyle='#fff';c.lineWidth=2;c.fillStyle=col;c.beginPath();c.moveTo(x,top(p)-1);c.lineTo(x-q*.75,y+q*.5);c.arc(x,y,q,Math.PI*.82,Math.PI*.18);c.closePath();c.stroke();c.fill()}}}
+ {const [c,w,h]=fit($('track')),x0=9,W=w-26,base=h-2,H=h-20,X=p=>x0+p*W,top=p=>base-H*(.45+.4*wave(p*26)),nx=nextSky(G),pins=[[tb,RIV,5],[ta,YOU,7]];
+  const hill=(a,b)=>{c.beginPath();c.moveTo(a,base);for(let x=a;x<b;x+=2)c.lineTo(x,top((x-x0)/W));c.lineTo(b,top((b-x0)/W));c.lineTo(b,base);c.closePath()};
+  c.fillStyle='#ffffff4d';hill(x0,X(1));c.fill();
+  for(const e of G.course){const k=kind(e),a=X(e.a/G.total),b=X(e.b/G.total),near=!HL&&nx===e&&e.a-G.p<TU.warn+2;c.globalAlpha=HL?(HL===k?1:.22):G.p>e.b?.3:1;c.fillStyle=WX[k][0];hill(a,b);c.fill();if(near||HL===k){c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}c.globalAlpha=1;
+   if(near||HL===k){const m=(a+b)/2,y=Math.max(10,top((m-x0)/W)-12);if(HL||pins.every(q=>Math.abs(X(q[0])-m)>17)){c.fillStyle=WX[k][0];c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(m,y,8.5,0,7);c.fill();c.stroke();wico(c,k,m,y-(k==='storm'?1:0),5.2)}}}
+  c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(X(1)+2,base);c.lineTo(X(1)+2,6);c.stroke();for(let n=0;n<6;n++){c.fillStyle=(n%3+(n/3|0))%2?'#0c2f3a':'#fff';c.fillRect(X(1)+3+n%3*3.4,6+(n/3|0)*4,3.4,4)}
+  if(!HL)for(const [p,col,q] of pins){const x=X(p),y=top(p)-q-4;c.strokeStyle='#fff';c.lineWidth=2;c.fillStyle=col;c.beginPath();c.moveTo(x,top(p)-1);c.lineTo(x-q*.75,y+q*.5);c.arc(x,y,q,Math.PI*.82,Math.PI*.18);c.closePath();c.stroke();c.fill()}}}
 let gx=0,gT=0;
 function gauge(c,b,s,w,bq){ // Easy to Fast. The bright stretch is where this sky rewards you
- const W=172,H=30,x=clamp(b.sx-W/2,8,w-W-8),y=b.sy-s*2-H,a=x+44,z=x+W-42,at=p=>a+(z-a)*clamp((p-PACE.lo)/(PACE.hi-PACE.lo),0,1),g=goodPace(G),p=paceOf(G);gx+=((p||1)-gx)*.2;
+ const W=172,H=30,hh=c.canvas.clientHeight,x=w>hh?w*.6-W/2:10,y=hh-H-8-SF.b,a=x+44,z=x+W-42,at=p=>a+(z-a)*clamp((p-PACE.lo)/(PACE.hi-PACE.lo),0,1),g=goodPace(G),p=paceOf(G);gx+=((p||1)-gx)*.2;
  c.fillStyle='#0c2f3ad9';c.beginPath();c.roundRect(x,y,W,H,15);c.fill();c.lineCap='round';c.lineWidth=5;c.strokeStyle='#ffffff40';c.beginPath();c.moveTo(a,y+H/2);c.lineTo(z,y+H/2);c.stroke();
  c.strokeStyle='#7dffd8';c.beginPath();c.moveTo(at(g-.055),y+H/2);c.lineTo(at(g+.055),y+H/2);c.stroke();
  c.font='700 16px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText('Easy',x+22,y+H/2+5);c.fillText('Fast',x+W-21,y+H/2+5);
  c.fillStyle='#ffe066';c.strokeStyle='#0c2f3a';c.lineWidth=2.5;c.beginPath();c.arc(at(gx),y+H/2,7+(still?0:Math.max(0,1-bq*3)*3),0,7);c.fill();c.stroke()}
 let callY=0;
-function draw(dt){callY+=(($('ban').classList.contains('call')?1:0)-callY)*Math.min(1,dt*4);const [c,w,h]=fit($('cv')),now=performance.now()/1000,wide=w>h,top=(T||hard?(wide?78:80):wide?112:88)+SF.t+(wide||T?0:callY*40),H=h-top-(wide?24:T?212:42)-SF.b,lh=H/3,Y=l=>top+lh*(2.5-l),me=G.b[G.me],Ld=leader(G).you;
+function draw(dt){callY+=(($('ban').classList.contains('call')?1:0)-callY)*Math.min(1,dt*4);const [c,w,h]=fit($('cv')),now=performance.now()/1000,wide=w>h,top=(T?(wide?40:196):hard?(wide?70:80):wide?96:112)+SF.t,H=h-top-(wide?30:46)-SF.b,lh=H/3,Y=l=>top+lh*(2.5-l),me=G.b[G.me],Ld=leader(G).you;
  view+=((Ld?1:0)-view)*(1-Math.exp(-dt*1.3));
  const near=wide?64:42,far=wide?44:23,ppb=near+(far-near)*sm(view),lx=w*(wide?.42:.6)-sm(view)*w*.05,X=q=>lx+(q-G.p)*ppb,qAt=x=>G.p+(x-lx)/ppb,yAt=y=>2.5-(y-top)/lh,s=clamp(lh*.2,12,wide?22:21)*(1-.08*sm(view)),unit=wide?27:18;
  sky(c,w,h,G.p*34);
@@ -472,7 +518,6 @@ function draw(dt){callY+=(($('ban').classList.contains('call')?1:0)-callY)*Math.
  if(!still&&amb>.25&&Math.random()<dt*.22)flashT=1;if(flashT>0){flashT-=dt*2.4;c.fillStyle=`rgba(226,234,255,${Math.max(0,flashT)*.16})`;c.fillRect(0,0,w,h)}
  {const fx=X(G.total);if(fx<w+140){const g=c.createLinearGradient(fx-90,0,fx+90,0);g.addColorStop(0,'#fff3c900');g.addColorStop(.5,'#fff3c9b3');g.addColorStop(1,'#fff3c900');c.fillStyle=g;c.fillRect(fx-90,0,180,h)}}
  if(R)others(c,w,h,s,X,top,lh,wide,now,dt);
- ghosts(c,w,s,lx,unit,top,lh,now,wide);
  // rest links between birds at one height
  for(const b of G.b){const i=G.b.indexOf(b),calm=still?0:1,A=b.air||0,W=b.wind||0;b.px=(b.px??b.x)+(b.x-(b.px??b.x))*Math.min(1,dt*9);b.fy=(b.fy||0)+((b.fade?.7:0)-(b.fy||0))*Math.min(1,dt*2);
   b.sx=lx+b.px*unit+Math.sin(now*40)*b.wob*4+calm*(Math.sin(now*.9+i*2)*2+Math.sin(now*13+i)*A*2.4);b.sy=top+lh*(2.5-b.y)-b.px*s*.1+b.fy*s+clamp((30-b.st)/30,0,1)*s*.6+calm*(Math.sin(now*1.25+i*1.7)*lh*.035+Math.sin(now*3.1+i*2.3)*lh*(.05*A+.03*W))}
@@ -484,38 +529,53 @@ function draw(dt){callY+=(($('ban').classList.contains('call')?1:0)-callY)*Math.
   c.save();c.translate(b.sx,b.sy);c.rotate(tilt);bird(c,0,0,s,b.id,G.ph+(b.you?0:.03*b.x));c.restore();
   if(b.sig&&!hard){const y=b.sy-b.sig*s*2.3,q=still?0:Math.sin(now*12)*3;c.strokeStyle='#0c2f3a';c.lineCap=c.lineJoin='round';for(const [col,lw] of [['#0c2f3a',8],['#ffe066',4.5]]){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(b.sx-9,y+b.sig*(8)-q*b.sig);c.lineTo(b.sx,y-b.sig*2-q*b.sig);c.lineTo(b.sx+9,y+b.sig*8-q*b.sig);c.stroke()}}
   const W=s*2.2,bx=b.sx-W/2,by=b.sy+s*1.15;if(!hard){c.fillStyle='#0c2f3acc';c.beginPath();c.roundRect(bx-2,by-2,W+4,9,5);c.fill();c.fillStyle=b.worn||b.st<20?'#ff5a40':b.st<55?'#ffc04d':'#56e0b8';c.beginPath();c.roundRect(bx,by,Math.max(3,W*b.st/100),5,3);c.fill()}
-  if(b.you&&!hard&&b===leader(G)&&!T?.L.bars)gauge(c,b,s,w,bq);
+  if(b.you&&!hard&&b===leader(G)&&!T)gauge(c,b,s,w,bq);
   if(b.you&&!hard&&b!==leader(G)&&!T?.L.bars){const R=s*1.35,f=flash&&flash.a>0?flash:null;c.lineWidth=2;c.strokeStyle='#ffffffb0';c.beginPath();c.arc(b.sx,b.sy,R,0,7);c.stroke();c.lineWidth=4;c.strokeStyle=`rgba(255,255,255,${.35+.65*bq})`;c.beginPath();c.arc(b.sx,b.sy,R+(1-bq)*s*1.9,0,7);c.stroke();
    if(f){const col=f.g===0?'#7dffd8':f.g===1?'#fff':'#ffd02e';c.globalAlpha=Math.min(1,f.a*1.5);c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.arc(b.sx,b.sy,R+(f.g<2?(1-f.a)*s*.6:0),0,7);c.stroke();c.font='800 21px "Barlow Condensed",sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#0c2f3a';const ty=b.sy-s*1.75;c.strokeText(f.t,b.sx,ty);c.fillStyle=col;c.fillText(f.t,b.sx,ty);c.globalAlpha=1;if(f.g<2&&!T?.L.bars){c.globalAlpha=Math.min(1,f.a*1.6);c.strokeStyle='#7dffd8';c.lineWidth=f.g?2:3.5;c.beginPath();c.roundRect(b.sx-s*1.1-4,b.sy+s*1.15-4,s*2.2+8,13,7);c.stroke();c.font='800 18px "Barlow Condensed",sans-serif';c.lineWidth=4;c.strokeStyle='#0c2f3a';const px=b.sx-s*1.1-(f.g?12:17),py=b.sy+s*1.15+9-(1-f.a)*7,pt=f.g?'+':'++';c.strokeText(pt,px,py);c.fillStyle='#7dffd8';c.fillText(pt,px,py);c.globalAlpha=1}f.a-=dt*1.8}
    }
   const ld=b===leader(G),tag=b.you?(ld?'You lead':hard?'You':'You, '+RANK[rankOf(G,b)]):b.person&&b.who?(ld?b.who+' leads':b.who):ld?'Leads':'';if(tag){c.font='700 15px "Barlow Condensed",sans-serif';const tw=c.measureText(tag).width+14;c.fillStyle=ld?'#ffe066':b.you?'#e8402c':'#0c2f3a';c.beginPath();const up=ld&&!b.you&&!wide&&Math.abs(b.sx-me.sx)<70&&Math.abs(b.sy-me.sy)<34?-s*3.1-32:!wide&&!ld&&rankOf(G,b)%2?18:0;c.roundRect(b.sx-tw/2,by+9+up,tw,19,5);c.fill();c.fillStyle=ld?'#0c2f3a':'#fff';c.textAlign='center';c.fillText(tag,b.sx,by+23+up);if(b.you&&!hard){b.sd=(b.sd||0)+((b.d||0)-(b.sd||0))*Math.min(1,dt*4);const n=b.sd>1.7?2:b.sd>.25?1:b.sd<-2.6?-2:b.sd<-.25?-1:0,x=bx+W+11,y=by+3,g=Math.sign(n);for(let j=0;j<Math.abs(n);j++){c.beginPath();const o=y+(j-(Math.abs(n)-1)/2)*8;c.moveTo(x-6,o+g*3.5);c.lineTo(x+6,o+g*3.5);c.lineTo(x,o-g*3.5);c.closePath();c.lineWidth=4;c.strokeStyle='#0c2f3a';c.stroke();c.fillStyle=n>0?'#7dffd8':'#ff8a70';c.fill()}}}});
+ calls(c,w,h,s,now,dt);pill(c,w,h,wide,now);pad(now);
  if(T)spot(c,w,h,s,wide,bq,now,dt);
  if(bub&&bub.a>0){bub.a-=dt;c.font=`700 ${bub.big?20:17}px Barlow,sans-serif`;c.textAlign='left';const W=c.measureText(bub.t).width+20,x=clamp(bub.b.sx-W*.3,8,w-W-8),y=bub.b.sy-s*1.7;c.fillStyle='#fff';c.beginPath();c.roundRect(x,y-32,W,32,9);c.fill();c.beginPath();c.moveTo(bub.b.sx-6,y-1);c.lineTo(bub.b.sx+8,y-1);c.lineTo(bub.b.sx+2,y+9);c.fill();c.fillStyle='#0c2f3a';c.fillText(bub.t,x+10,y-10)}
- if(msg&&msg.a>0){msg.a-=dt*.6;c.globalAlpha=Math.min(1,msg.a*2);c.font='800 34px "Barlow Condensed",sans-serif';const mw=c.measureText(msg.t).width;const lim=wide&&!T?w*.46:w-32;if(mw>lim)c.font=`800 ${Math.floor(34*lim/mw)}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#0c2f3a';const y=wide?(T||hard?52:h-22):T?$('coach').offsetTop-14:h-20-SF.b;if(wide)c.translate(w*(T?.12:.24),0);c.strokeText(msg.t,w/2,y);c.fillStyle=msg.g?'#ffd02e':'#7dffd8';c.fillText(msg.t,w/2,y);if(wide)c.translate(-w*(T?.12:.24),0);c.globalAlpha=1}
+ if(msg&&msg.a>0){msg.a-=dt*.6;c.globalAlpha=Math.min(1,msg.a*2);c.font='800 34px "Barlow Condensed",sans-serif';const mw=c.measureText(msg.t).width;const lim=wide&&!T?w*.46:w-32;if(mw>lim)c.font=`800 ${Math.floor(34*lim/mw)}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#0c2f3a';const y=T?(wide?h-22:$('pad').hidden?h-16-SF.b:h-176-SF.b):top+(wide?36:40);if(wide)c.translate(T?-w*.1:0,0);c.strokeText(msg.t,w/2,y);c.fillStyle=msg.g?'#ffd02e':'#7dffd8';c.fillText(msg.t,w/2,y);if(wide)c.translate(T?w*.1:0,0);c.globalAlpha=1}
 }
 /* ---------- tutorial: a calm flight that teaches one thing at a time by having you do it ---------- */
 let T=null;
-const noTut=()=>{T=null;$('coach').hidden=true;$('race').classList.remove('tut','look','hush')};
+const noTut=()=>{T=null;TOUR=null;HL='';$('hole').hidden=true;$('leg')?.remove();$('coach').classList.remove('low');$('coach').hidden=true;$('race').classList.remove('tut','look','hush')};
 function weatherIn(name,z,want,d,len){const a=G.p+d,e={n:name,z,want,fit:0,span:0,a,b:a+len,i:++T.n,in:z.map(()=>.4),out:z.map(()=>0),you:null,one:false,storm:0,plan:0};G.course.push(e);T.e=e;return e}
 const past=again=>{const e=T.e;if(G.p>e.b+.4){if(e.one)return 2;T.x='Let\'s try that one again.';again()}return 0};
 const mine=()=>G.b[G.me],keys=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const LESS=[
- {t:'Flap on the beat',x:()=>keys?'Click, or press the space bar, when the ring closes on your bird.':'Tap anywhere when the ring closes on your bird.',n:5,spot:()=>[mine()],hint:'tap',done:()=>{if(T.tap){T.c++;if(T.c>1)T.dimTo=0}T.tap=0;return T.c}},
- {t:'Watch the stamina bars',x:()=>'The leader tires fast. Tuck in behind a teammate at your height to recover. Perfect flaps fill it faster. A green arrow means it\'s filling, red means it\'s draining.',go(){leader(G).st=62;mine().st=40},spot:()=>[mine(),leader(G)],bars:1,btn:'Got it'},
- {t:'Fill the line together',x:()=>'The line through your flock fills when everyone flaps on the beat. Fill it to set off a surge!',n:1,go(){G.meter=Math.max(G.meter,66);G.b.forEach(b=>b.st=Math.max(b.st,60))},hint:'tap',done:()=>{G.meter=Math.max(G.meter,55);return G.surge?1:0},ok:'Flock surge!',hold:2.4},
- {t:'Swipe up twice to climb',x:()=>mine().sig===1?'That\'s the signal. Swipe up again!':'The first swipe signals your flock. The second one moves you.'+(keys?' Or press the up arrow twice.':''),n:1,up:1,hint:'up',done:()=>mine().lane===2?1:0,ok:'You climbed'},
- {t:'Swipe down twice to come back',x:()=>mine().sig===-1?'Signal sent. Swipe down again!':'Up here you\'re on your own, so you\'re tiring. Get back behind your flock.',n:1,up:1,hint:'down',done:()=>mine().lane===1?1:0,ok:'Back in the shelter'},
- {t:'Swipe left to drop back',x:()=>'You\'re 2nd in line. Let the bird behind you go ahead.',n:1,side:1,hint:'left',done:()=>rankOf(G,mine())===2?1:0,ok:'Now you\'re 3rd'},
- {t:'Swipe right to move up',x:()=>'Take your place back.',n:1,side:1,hint:'right',done:()=>rankOf(G,mine())===1?1:0,ok:'2nd again'},
- {t:'You\'re in the lead',x:()=>'Nobody can take the front. Goose got tired and dropped back, and you were 2nd, so it\'s your turn.',go(){G.b[0].st=30;G.ord.push(G.ord.shift());mine().st=85},spot:()=>[mine()],btn:'Got it'},
- {t:'Set the pace',x:()=>'Your taps make the beat now, and everyone follows. Tap a little faster to push the gauge up. Faster burns more stamina!',n:1,done:()=>paceOf(G)>1.07?1:0,ok:'Your flock sped up',hold:1.6},
- {t:'Only the leader sees this',x:()=>T.x||(mine().lane?'Your card says what to call, and the outlines show where each bird goes. Swipe down twice and your flock follows. With friends, say it out loud!':'Good. Stay low until it passes.'),n:2,up:1,ban:1,look:()=>mine().lane>0,hint:()=>mine().lane?'down':'',go(){T.dimTo=0;this.new()},new(){weatherIn('Storm above',['c','s','s'],'Low',11,6)},done(){if(!mine().lane)T.x='';return Math.max(mine().lane?0:1,past(()=>this.new()))},ok:'Everyone made it'},
- {t:'Make a Flying V',x:()=>T.x||(mine().lane!==1?'Tailwind ahead. You take the middle: swipe up twice. One bird tucks in behind, the others go high and low.':shapeOf(G)==='Flying V'?'That\'s the V! Everyone behind you gets to rest.':'You\'re in place. Your flock is moving around you.'),n:2,up:1,ban:1,look:()=>mine().lane!==1,hint:()=>mine().lane===0?'up':mine().lane===2?'down':'',go(){this.new()},new(){weatherIn('Tailwind',['f','f','f'],'Flying V',11,7)},done(){if(mine().lane===1)T.x='';return Math.max(mine().lane===1?1:0,past(()=>this.new()))},ok:'Great shape'},
- {t:'Tired? Give up the front',x:()=>'Your bar is nearly empty, and a tired leader slows everyone. Swipe left to go to the back.',n:1,side:1,go(){mine().st=26},spot:()=>[mine()],bars:1,hint:'left',done:()=>rankOf(G,mine())===3?1:0,ok:'Now you can rest',hold:1.8}];
-function learn(then){begin();hard=false;$('race').classList.remove('bare');R=null;G=makeGame({},Math.random,{me:1});G.course=[];G.total=1e6;cd=0;$('count').textContent='';T={i:-1,then,n:0,dim:0};$('race').classList.add('tut');$('coach').hidden=false;lesson()}
+ {t:'Flap on the beat',x:()=>keys?'Click, or press the space bar, when the ring closes on your bird.':'Tap anywhere when the ring closes on your bird.',n:4,spot:()=>[mine()],hint:'tap',done:()=>{if(T.tap){T.c++;if(T.c>1)T.dimTo=0}T.tap=0;return T.c}},
+ {t:'Follow your yellow arrows',x:()=>mine().sig===1?'One more swipe up!':'Goose called High. Swipe up twice to follow.',n:1,up:1,hint:'up',go(){callUp(G,'High')},done:()=>mine().lane===2?1:0,ok:'That\'s all following is'},
+ {t:'Another call',x:()=>'Goose called V. Your arrows point down, so swipe down twice.',n:1,up:1,hint:'down',go(){callUp(G,'V')},done:()=>mine().lane===1&&G.fan>.7?1:0,ok:'You made a V'},
+ {t:'Swipe left to rest',x:()=>'Further back rests more. Swipe left to drop a place. Swiping right moves you up.',n:1,side:1,noArrow:1,hint:'left',go(){callUp(G,'Cruise')},done:()=>rankOf(G,mine())===2?1:0,ok:'Now you\'re 3rd'},
+ {t:'Your turn to lead',x:()=>'This is your call pad. Your flock follows whatever you tap. Your own bird moves by itself.',go(){const o=G.ord;o.splice(o.indexOf(1),1);o.unshift(1);mine().st=85;T.dimTo=0},pad:'x',hole:'#pad',btn:'Got it'},
+ {t:'Behind? Call a V',x:()=>'Tap V on the right. It\'s the fastest shape, but it tires everyone.',n:1,pad:'V',done:()=>G.fan>.8?1:0,ok:'Flying faster'},
+ {t:'Back in line',x:()=>'Tap Line in the middle to bring everyone together again.',n:1,pad:'Cruise',done:()=>G.fan<.2&&new Set(G.b.map(b=>b.lane)).size===1?1:0,ok:'Steady again'},
+ {t:'Tired? Call a Tuck',x:()=>'Tap Tuck on the left. You go slower, but the whole team recovers.',n:1,pad:'Tuck',go(){G.b.forEach(b=>b.st=Math.min(b.st,45))},done:()=>G.snug>.8?1:0,ok:'Everyone\'s recovering',hold:2},
+ {t:'Storm ahead!',x:()=>T.x||(G.call.k==='Low'?'Good. Stay low until it passes.':'It\'s up high and in the middle, so tap Low at the bottom.'),n:2,pad:'Low',go(){this.new()},new(){if(G.call.k==='Low')callUp(G,'Cruise');weatherIn('Storm above',['c','s','s'],'Low',11,6)},done(){if(!mine().lane)T.x='';return Math.max(mine().lane?0:1,past(()=>this.new()))},ok:'You led them under it'},
+ {t:'Worn out? Hand it over',x:()=>'Your bar is nearly empty. Swipe left to go to the back, and 2nd takes over.',n:1,side:1,pad:'x',go(){mine().st=26},spot:()=>[mine()],bars:1,hint:'left',done:()=>rankOf(G,mine())===3?1:0,ok:'Now you can rest',hold:1.8}];
+const PADAT=4;
+let TOUR=null,HL='';const LEG=[['storm','Storm: dodge'],['wind','Headwind: tuck'],['tail','Tailwind: V'],['warm','Warm air: rest']].map(([k,t])=>`<span data-k="${k}"><canvas data-w="${k}"></canvas>${t}</span>`).join('');
+const around=(b,rx,ry,dy=0)=>[b.sx-rx,b.sy-ry+dy,rx*2,ry*2],dom=q=>{const b=$(q).getBoundingClientRect(),a=$('race').getBoundingClientRect();return [b.left-a.left,b.top-a.top,b.width,b.height]};
+const STOPS=[
+ {t:'This is you',x:'Tap when the ring closes on your bird.',at:()=>around(G.b[G.me],50,62,12)},
+ {t:'Your stamina',x:'Green is good. Red means worn out. The arrow shows if it\'s filling or draining.',at:()=>around(G.b[G.me],44,15,26)},
+ {t:'The leader',x:'They call the formations and set the pace. Everyone takes turns.',at:()=>{const b=leader(G);return [b.sx-36,b.sy-68,86,124]}},
+ {t:'The other flock',x:'Get all four of your birds home before they do.',at:()=>{const x=R.b.map(b=>b.rx0||0),y=R.b.map(b=>b.ry0||0);return [Math.min(...x)-24,Math.min(...y)-24,Math.max(...x)-Math.min(...x)+118,Math.max(...y)-Math.min(...y)+50]}},
+ {t:'Who\'s ahead',x:'How far apart the two flocks are, and whether that\'s changing.',at:()=>dom('gap')},
+ {t:'The race bar',x:'Your whole flight, left to right. The red pin is you, the purple pin is them, and the flag is home.',at:()=>dom('track')},
+ {t:'Colors are weather',x:'Each color on the hills is weather on the way, and each one has its own answer:',leg:1,at:()=>dom('track')},
+ {t:'What\'s next',x:'This pops up as you reach the next color. It tells you what to do about it.',at:()=>PL||[10,80,200,32]}];
+function tour(then){CLASSIC=true;begin();CLASSIC=false;hard=false;cd=0;$('count').textContent='';$('race').classList.remove('bare');G.p=G.course[1].a-7;R.p=G.p+1.2;G.course[0].over=1;for(const q of[G,R]){q.ord=[0,1,2,3];q.b.forEach((b,i)=>{b.st=[62,58,80,90][i];b.sl=-i*GAP;b.x=b.px=b.sl;b.d=[-3,1.4,1,2][i];b.you=q===G&&i===1;b.n=b.you?'You':b.k.n})}G.me=1;TOUR={i:0,then};$('coach').hidden=false;stop()}
+function stop(){const q=STOPS[TOUR.i];$('coach').classList.remove('ok');$('cStep').textContent=`Your screen: ${TOUR.i+1} of ${STOPS.length}`;$('cT').textContent=q.t;$('cX').textContent=q.x;$('cRow').innerHTML=(q.leg?'':'')+`<button id="cNext">${TOUR.i<STOPS.length-1?'Next':'Now try it'}</button>`;let L=$('leg');if(L)L.remove();if(q.leg){L=document.createElement('div');L.id='leg';L.innerHTML=LEG;$('cRow').before(L);L.querySelectorAll('canvas').forEach(chip)}
+ $('cNext').onclick=()=>{const t=TOUR.then;if(++TOUR.i<STOPS.length)stop();else{TOUR=null;HL='';$('hole').hidden=true;learn(t)}}}
+function tourFrame(t){HL=STOPS[TOUR.i].leg?['storm','wind','tail','warm'][Math.floor(t/1300)%4]:'';document.querySelectorAll('#leg span').forEach(q=>q.classList.toggle('on',q.dataset.k===HL));const dt=Math.min(.05,(t-last)/1000);last=t;G.ph+=dt*TU.bpm/60;R.ph=G.ph;draw(dt);strip(dt);const q=STOPS[TOUR.i].at(),H=$('hole'),p=5,h=$('race').clientHeight,W=$('race').clientWidth,x=Math.max(3,q[0]-p),y=Math.max(3,q[1]-p);H.hidden=false;H.style.cssText=`left:${x}px;top:${y}px;width:${Math.min(W-3,q[0]+q[2]+p)-x}px;height:${q[3]+p*2}px`;$('coach').classList.toggle('low',W>h?q[1]<20&&q[0]+q[2]>W-320:q[1]+q[3]/2<h*.52)}
+function learn(then){begin();TOUR=null;hard=false;$('race').classList.remove('bare');R=null;G=makeGame({},Math.random,{me:1});G.course=[];G.total=1e6;G.tut=1;cd=0;$('count').textContent='';T={i:-1,then,n:0,dim:0};$('race').classList.add('tut');$('coach').hidden=false;lesson()}
 function lesson(){const i=T.i+1;if(i>=LESS.length){graduate();return}Object.assign(T,{i,L:LESS[i],c:0,tap:0,ok:0,x:'',v:-1,said:'',dimTo:LESS[i].spot?.5:0});const L=T.L;if(L.go)L.go();
- $('coach').classList.remove('ok');$('cStep').textContent=`${i+1} of ${LESS.length}`;$('cT').textContent=L.t;$('cRow').innerHTML=L.btn?`<button id="cNext">${L.btn}</button>`:L.n>1?'<i></i>'.repeat(L.n):'';if(L.btn)$('cNext').onclick=()=>{$('cNext').blur();lesson()};$('race').classList.toggle('hush',!L.ban)}
-function coach(dt){const L=T.L,m=mine();G.ordT=G.t;m.off=Math.max(m.off,-3);G.b.forEach(b=>b.st=Math.max(b.st,b.you?18:30)); // nobody runs out or trades places while you learn
+ $('coach').classList.remove('ok');$('cStep').textContent=`Practice: ${i+1} of ${LESS.length}`;$('hole').hidden=!L.hole;$('cT').textContent=L.t;$('cRow').innerHTML=L.btn?`<button id="cNext">${L.btn}</button>`:L.n>1?'<i></i>'.repeat(L.n):'';if(L.btn)$('cNext').onclick=()=>{$('cNext').blur();lesson()};$('race').classList.toggle('hush',!L.ban)}
+function coach(dt){const L=T.L,m=mine();if(L.hole){const q=dom('pad');$('hole').style.cssText=`left:${q[0]-4}px;top:${q[1]-4}px;width:${q[2]+8}px;height:${q[3]+8}px;border-radius:50%`}G.ordT=G.t;m.off=Math.max(m.off,-3);G.b.forEach(b=>b.st=Math.max(b.st,b.you?18:30)); // nobody runs out or trades places while you learn
  $('race').classList.toggle('look',!!(L.look&&!T.ok&&L.look()&&T.e&&T.e.a-G.p<=TU.warn));
  if(T.ok){T.ok-=dt;if(T.ok<=0)lesson();return}
  const x=L.x();if(x!==T.said){T.said=x;$('cX').textContent=x}
@@ -533,8 +593,8 @@ function spot(c,w,h,s,wide,bq,now,dt){ // darken everything but the thing that m
   if(two){c.font='800 22px "Barlow Condensed",sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#0c2f3a';c.strokeText('x2',x0-26,y0+7);c.fillStyle='#ffe066';c.fillText('x2',x0-26,y0+7)}}
  c.globalAlpha=Math.max(0,a);c.fillStyle='#ffffffe6';c.strokeStyle='#0c2f3a';c.lineWidth=3;c.beginPath();c.arc(x,y,17*z,0,7);c.fill();c.stroke();c.globalAlpha=1}
 function onward(t){if(t==='together'){home();meet()}else begin()}
-function graduate(){const t=T.then;noTut();S.tut=true;save();paused=true;panel(`<h2>You're ready to race</h2><p>The first flock to get all four birds across wins.</p><ul><li>Flap on the beat.</li><li>Rest behind a teammate at your own height.</li><li>When you lead, set the pace, read the sky and call the shape.</li><li>When you tire, swipe left and let 2nd take over.</li></ul><button class="p" id="onw">${t==='together'?'Fly together':'Fly solo'}</button><button id="bk">Back to the start</button>`);$('onw').onclick=()=>onward(t);$('bk').onclick=home}
-$('cSkip').onclick=()=>{const t=T?.then;S.tut=true;save();onward(t)};
+function graduate(){const t=T.then;noTut();S.tut=true;save();paused=true;panel(`<h2>You're ready to race</h2><p>The first flock to get all four birds across wins.</p><ul><li>Flap on the beat.</li><li>Follow your yellow arrows.</li><li>When you lead, call the formation: Tuck to recover, V to push.</li><li>When you tire, swipe left and let 2nd take over.</li></ul><button class="p" id="onw">${t==='together'?'Fly together':'Fly solo'}</button><button id="bk">Back to the start</button>`);$('onw').onclick=()=>onward(t);$('bk').onclick=home}
+$('cSkip').onclick=()=>{const t=T?.then||TOUR?.then;S.tut=true;save();onward(t)};
 /* ---------- phone behaviour: whole screen, screen stays on, and no long-press menus, zooming, pull to refresh or swipe back ---------- */
 const typing=e=>!!e.target.closest?.('input');
 for(const t of['contextmenu','selectstart','dragstart'])document.addEventListener(t,e=>{if(!typing(e))e.preventDefault()});
@@ -555,12 +615,12 @@ const live=()=>!paused&&$('over').hidden&&cd<=0&&!G.done&&!$('race').hidden;
 function doFlap(){const s0=G.b[G.me].st,g=flap(G,clamp((performance.now()-last)/1000,0,.05));C2.cost+=G.b[G.me].st-s0;if(leader(G)===G.b[G.me]){flash=null;snd(300,.06,.13,'triangle',150);return}flash={t:['Perfect','Good','Early','Late'][g],g,a:1};if(g<2)snd(g?620:820,.07,.1)}
 function doPlace(d){if(T&&!T.L.side)return;const b=G.b[G.me],q=place(G,G.me,d);if(q.held){say(`${q.held.n} has the front`,1);snd(200,.12,.14);return}if(q.edge){say(d>0?'You\'re already in front':'You\'re already last',1);return}
  if(G.remote){G.mine=G.t+.7;up('mv',{d})}snd(d>0?520:400,.14,.16,'sine',d>0?700:300);say(q.led?`To the back. ${leader(G).n} leads`:`You're ${RANK[rankOf(G,b)]}`)}
-function doSwipe(d){if(T&&!T.L.up)return;const s0=G.b[G.me].st,r=swipe(G,d);C2.cost+=G.b[G.me].st-s0;if(NG)NG.now=1;if(r.edge)say(d>0?'Already at the top':'Already at the bottom',1);else if(r.moved){snd(d>0?420:640,.2,.18,'sine',d>0?760:380);if(!r.clean)say('Off the beat',1)}else snd(500,.08,.12)}
+function doSwipe(d){if(T&&!T.L.up)return;const s0=G.b[G.me].st,r=swipe(G,d);C2.cost+=G.b[G.me].st-s0;if(NG)NG.now=1;if(r.edge)say(d>0?'Already at the top':'Already at the bottom',1);else if(r.moved){if(leader(G)===G.b[G.me]&&G.remote){G.mineC=G.t+.8;up('cal',{to:G.call.k})}snd(d>0?420:640,.2,.18,'sine',d>0?760:380);if(!r.clean)say('Off the beat',1)}else snd(500,.08,.12)}
 const P=new Map();
 $('cv').addEventListener('pointerdown',e=>{e.preventDefault();if(e.button>0)return;if(!live())return;try{$('cv').setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});doFlap();if(T)T.tap=!flash||flash.g<2?1:0});
 $('cv').addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||p.d||!live())return;const dy=e.clientY-p.y,dx=e.clientX-p.x;if(Math.abs(dy)>26&&Math.abs(dy)>Math.abs(dx)*1.1){p.d=1;doSwipe(dy<0?1:-1)}else if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)*1.3){p.d=1;doPlace(dx>0?1:-1)}});
 for(const t of['pointerup','pointercancel'])$('cv').addEventListener(t,e=>P.delete(e.pointerId));
-addEventListener('keydown',e=>{if($('race').hidden||!$('over').hidden||e.repeat||e.target.closest?.('button'))return;const d={ArrowUp:1,ArrowDown:-1,Space:0,ArrowRight:2,ArrowLeft:-2}[e.code];if(d===undefined)return;e.preventDefault();if(!live())return;doFlap();if(T)T.tap=!flash||flash.g<2?1:0;if(Math.abs(d)===2)doPlace(d/2);else if(d)doSwipe(d)});
+addEventListener('keydown',e=>{if($('race').hidden||!$('over').hidden||e.repeat||e.target.closest?.('button'))return;const pk={KeyW:'High',KeyS:'Low',KeyA:'Tuck',KeyD:'V',KeyE:'Pairs',KeyQ:'Cruise'}[e.code];if(pk){doCall(pk);return}const d={ArrowUp:1,ArrowDown:-1,Space:0,ArrowRight:2,ArrowLeft:-2}[e.code];if(d===undefined)return;e.preventDefault();if(!live())return;doFlap();if(T)T.tap=!flash||flash.g<2?1:0;if(Math.abs(d)===2)doPlace(d/2);else if(d)doSwipe(d)});
 function panel(x){$('over').innerHTML=`<div class="sheet">${x}</div>`;$('over').hidden=false;$('over').scrollTop=0;$('over').querySelector('button').focus({preventScroll:true})}
 function finish(win){const m=G.b[G.me],g=Math.abs(gapNow()),on=b=>b.taps?Math.round(b.on/b.taps*100)+'%':'None',mx=Math.max(20,...gains.map(Math.abs)),all=(q,k)=>q.b.reduce((n,b)=>n+b[k],0),hi=gains.indexOf(Math.max(...gains)),lo=gains.indexOf(Math.min(...gains));G.done=true;snd(win?660:220,.6,.25,'triangle',win?990:140);
  const row=(n,a,b)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`,pc=q=>Math.round(all(q,'on')/Math.max(1,all(q,'taps'))*100)+'%',rs=q=>Math.round(all(q,'rest')/4/Math.max(1,q.t)*100)+'%';
@@ -571,7 +631,7 @@ function finish(win){const m=G.b[G.me],g=Math.abs(gapNow()),on=b=>b.taps?Math.ro
  <h3>Meters gained or lost</h3>${gains.map((v,i)=>[v,G.course[i]]).filter(q=>G.p>q[1].a).map(([v,e])=>`<div class="leg"><span>${e.n}</span><u><i style="${v<0?'right':'left'}:50%;width:${Math.abs(v)/mx*48}%;background:${v<0?'#e8402c':'#0f7f6c'}"></i></u><b>${v>=.5?'+':v<=-.5?'\u2212':''}${Math.abs(v).toFixed(0)} m</b></div>`).join('')}
  <button class="p" id="again">Race again</button><button id="back">Change birds or settings</button>`);$('again').onclick=()=>begin();$('back').onclick=home;if(NG){$('again').textContent='Back to the room';$('again').onclick=toRoom;$('back').remove()}}
 function home(){noTut();cancelAnimationFrame(run);NG=null;R=null;lobby();$('race').hidden=true;$('lobby').hidden=false;requestAnimationFrame(hero)}
-function pause(){if(!G||G.done||paused||$('race').hidden)return;if(NG){if(document.hidden)return;panel('<h2>Leave the flight?</h2><p>The race keeps going while you decide.</p><button class="p" id="res">Keep flying</button><button id="quit">Leave</button>');$('res').onclick=()=>$('over').hidden=true;$('quit').onclick=leaveRoom;return}paused=true;panel('<h2>Paused</h2><button class="p" id="res">Keep flying</button><button id="quit">Leave</button>');$('res').onclick=()=>{$('over').hidden=true;paused=false;cd=2;cs=-1;last=performance.now();if(AC)AC.resume()};$('quit').onclick=home}
+function pause(){if(!G||G.done||paused||$('race').hidden)return;if(NG){if(document.hidden)return;panel('<h2>Leave the flight?</h2><p>The race keeps going while you decide.</p><button class="p" id="res">Keep flying</button><button id="quit">Leave</button>');$('res').onclick=()=>$('over').hidden=true;$('quit').onclick=leaveRoom;return}paused=true;panel('<h2>Paused</h2><p>Colors on the race bar:</p><div id="leg">'+LEG+'</div><button class="p" id="res">Keep flying</button><button id="quit">Leave</button>');document.querySelectorAll('#over #leg canvas').forEach(chip);$('res').onclick=()=>{$('over').hidden=true;$('leg')?.remove();paused=false;cd=2;cs=-1;last=performance.now();if(AC)AC.resume()};$('quit').onclick=home}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 /* ---------- online: rooms over Supabase Realtime broadcast, the same way Sumo Slam does it. No tables are used.
    The phone that makes the room runs the flight. Every phone judges its own taps, so the beat never lags. ---------- */
@@ -579,13 +639,13 @@ const WW={url:'https://bekcyzospcruszqtpcpe.supabase.co',key:'sb_publishable_eHp
 const RT=()=>(window.__WWRT||WW.url.replace(/^http/,'ws')+'/realtime/v1/websocket')+`?apikey=${encodeURIComponent(WW.key)}&vsn=1.0.0`;
 const clean=t=>String(t??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,10),BD=['goose','swift','barhead','albatross','pelican','falcon','crane','stork'],okB=x=>BIRDS[x]?x:null,nil8=()=>Array(8).fill(null);
 let N=null,ref=0;
-function link(code){return new Promise((ok,no)=>{let ws,on=false;try{ws=new WebSocket(RT())}catch(e){no(e);return}const topic='realtime:flock3-room-'+code,jr=String(++ref),tm=setTimeout(()=>{if(!on){try{ws.close()}catch(e){}no(new Error('slow'))}},8000);
+function link(code){return new Promise((ok,no)=>{let ws,on=false;try{ws=new WebSocket(RT())}catch(e){no(e);return}const topic='realtime:flock4-room-'+code,jr=String(++ref),tm=setTimeout(()=>{if(!on){try{ws.close()}catch(e){}no(new Error('slow'))}},8000);
  ws.onopen=()=>ws.send(JSON.stringify({topic,event:'phx_join',ref:jr,join_ref:jr,payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}}));
  ws.onmessage=v=>{let m;try{m=JSON.parse(v.data)}catch(e){return}if(m.event==='phx_reply'&&m.ref===jr){clearTimeout(tm);if(m.payload?.status==='ok'){on=true;ok({ws,topic})}else no(new Error('refused'));return}if(m.event==='broadcast'&&N&&N.ws===ws&&m.payload)hear(m.payload.payload||{},m.topic)};
  ws.onerror=()=>{};ws.onclose=()=>{clearTimeout(tm);if(!on)no(new Error('closed'));else if(N&&N.ws===ws)relink()}})}
 function tell(k,d){if(N&&N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify({topic:N.topic,event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:'m',payload:{...d,k,s:N.pid}}}))}
 /* a guest's flying goes to the host alone, on a line of its own, so eight phones stay inside the message limit */
-const lineOf=p=>`realtime:flock3-up-${N.code}-${p}`,joinLine=p=>{if(N?.ws?.readyState===1){const j=String(++ref);N.ws.send(JSON.stringify({topic:lineOf(p),event:'phx_join',ref:j,join_ref:j,payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}}))}};
+const lineOf=p=>`realtime:flock4-up-${N.code}-${p}`,joinLine=p=>{if(N?.ws?.readyState===1){const j=String(++ref);N.ws.send(JSON.stringify({topic:lineOf(p),event:'phx_join',ref:j,join_ref:j,payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}}))}};
 const dropLine=p=>{if(N?.ws?.readyState===1)N.ws.send(JSON.stringify({topic:lineOf(p),event:'phx_leave',ref:String(++ref),payload:{}}))};
 function up(k,d){if(N&&N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify({topic:lineOf(N.pid),event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:'m',payload:{...d,k,s:N.pid}}}))}
 async function relink(){if(!N||N.fix)return;const n=N;n.fix=1;for(let i=0;i<8&&N===n;i++){await new Promise(r=>setTimeout(r,600+i*500));if(N!==n)return;try{const l=await link(n.code);if(N!==n){l.ws.close();return}Object.assign(n,l);n.fix=0;if(!n.host){joinLine(n.pid);tell('hi',{n:n.name,b:S.bird})}else{Object.keys(n.names).forEach(p=>p!==n.pid&&joinLine(p));share()}return}catch(e){}}if(N===n)lost('The connection dropped.')}
@@ -609,6 +669,7 @@ function hear(m,topic=''){const p=m.s;if(!N||typeof p!=='string'||p.length>12)re
   else if(m.k==='ord'&&N.names[p]&&!N.live&&(m.d===1||m.d===-1)){const i=num(m.i,0,7,-1)|0;if(theirs(p,i)){if(i>>2===i+m.d>>2)shift(i,m.d)}else shift(seatOf(p),m.d)}
   else if(m.k==='brd'&&N.names[p]&&!N.live&&okB(m.b)){const j=num(m.i,0,7,-1)|0,i=theirs(p,j)?j:Number.isFinite(m.i)?-1:seatOf(p);if(i>=0){N.bird[i]=m.b;share();room()}}
   else if(m.k==='mv'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p),d=m.d===1?1:m.d===-1?-1:0;if(i>=0&&p!==N.pid&&d){const [q,j]=FI2(i);place(q,j,d)}}
+  else if(m.k==='cal'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p);if(i>=0&&p!==N.pid&&(m.c=m.c||0,['Cruise','Tuck',...Object.keys(CALLS)].includes(m.to))){const [q,j]=FI2(i);if(q.ord[0]===j&&q.call.k!==m.to)callUp(q,m.to)}}
   else if(m.k==='bye')drop(p);
   else if(m.k==='rep'&&NG&&G&&!G.done){const i=NG.ids.indexOf(p);if(i>=0&&p!==N.pid){const [q,j]=FI2(i);applyReport(q,j,m.d,OB[i]=OB[i]||{})}}
   return}
@@ -645,7 +706,7 @@ function toRoom(){cancelAnimationFrame(run);NG=null;$('race').hidden=true;if(!N)
 function quit(){const n=N;if(!n)return;tell('bye',{});N=null;setTimeout(()=>{try{n.ws.close()}catch(e){}},150);$('nIn').hidden=false;$('nRoom').hidden=true}
 function leaveRoom(){quit();NG=null;cancelAnimationFrame(run);$('race').hidden=true;home()}
 function lost(t){const n=N;N=null;try{n.ws.close()}catch(e){}cancelAnimationFrame(run);NG=null;$('race').hidden=true;$('lobby').hidden=true;$('net').hidden=false;$('nIn').hidden=false;$('nRoom').hidden=true;$('err').textContent=t}
-$('tog').onclick=()=>S.tut?meet():learn('together');
+$('tog').onclick=()=>S.tut?meet():tour('together');
 function meet(){$('lobby').hidden=true;$('net').hidden=false;$('nIn').hidden=false;$('nRoom').hidden=true;$('nName').value=S.name;$('net').scrollTop=0}
 $('nBack').onclick=()=>{quit();$('net').hidden=true;home()};$('nMake').onclick=()=>enter(true);$('nJoin').onclick=()=>enter(false);
 $('spots').onclick=e=>{const b=e.target.closest('button');if(!b||!N||N.live)return;if(b.dataset.mv){const i=+b.dataset.at,d=+b.dataset.mv;if(N.host)shift(i,d);else tell('ord',{d,i});return}const i=+b.dataset.i;if(N.seat[i]===N.pid){choose(N.bird[i],id=>{S.bird=id;save();if(!N)return;if(N.host){N.bird[seatOf(N.pid)]=id;share();room()}else tell('brd',{b:id})});return}
@@ -667,7 +728,7 @@ function lobby(){$('slots').innerHTML=S.line.map((id,i)=>`<div class="slot"><div
 $('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.y)S.you=+d.y;else if(d.s){const i=+d.s;choose(S.line[i],id=>{S.line[i]=id;lobby()});return}else{const i=+(d.up??d.dn),j=d.up?i-1:i+1;[S.line[i],S.line[j]]=[S.line[j],S.line[i]];if(S.you===i)S.you=j;else if(S.you===j)S.you=i}lobby()};
 $('diff').onclick=e=>{const b=e.target.closest('button');if(b){S.diff=b.dataset.d;lobby()}};lobby();
 $('tip').hidden=!(/iPhone|iPod/.test(navigator.userAgent)&&!appy()&&!document.documentElement.requestFullscreen&&!inClaude()&&!S.tip);$('tipX').onclick=()=>{S.tip=1;save();$('tip').hidden=true};
-$('start').onclick=()=>S.tut?begin():learn('solo');$('tut').onclick=()=>learn('solo');const modes=()=>{$('mode').innerHTML=['normal','hard'].map(d=>`<button data-m="${d}" aria-pressed="${S.mode===d}">${d==='hard'?'Hard':'Normal'}</button>`).join('');$('modeT').textContent=S.mode==='hard'?'No ring, stamina, names of weather or shapes. The leader reads the sky.':'The leader sees what\'s ahead and the shape that suits it.'};$('mode').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.m;save();modes()}};modes();
-tunes();['Line','Pairs','Flying V'].forEach((k,i)=>shape(document.querySelectorAll('#shapes canvas')[i],k));requestAnimationFrame(hero);
+$('start').onclick=()=>S.tut?begin():tour('solo');$('tut').onclick=()=>tour('solo');const modes=()=>{$('mode').innerHTML=['normal','hard'].map(d=>`<button data-m="${d}" aria-pressed="${S.mode===d}">${d==='hard'?'Hard':'Normal'}</button>`).join('');$('modeT').textContent=S.mode==='hard'?'No ring, stamina, names of weather or shapes. The leader reads the sky.':'The leader sees what\'s ahead and the shape that suits it.'};$('mode').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.m;save();modes()}};modes();
+tunes();['Line','Tuck','Flying V','High','Low','Pairs'].forEach((k,i)=>shape(document.querySelectorAll('#shapes canvas')[i],k));document.querySelectorAll('#wx canvas').forEach(chip);requestAnimationFrame(hero);
 }
 </script></body></html>
