@@ -56,7 +56,7 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 <div id="safe"></div>
 <div id="lobby"><main>
 <h1>Flock</h1>
-<p>Test 22. Four birds, one long flight. Beat the other flock and get everyone home.</p>
+<p>Test 24. Four birds, one long flight. Beat the other flock and get everyone home.</p>
 <canvas id="hero" role="img" aria-label="Your four birds in a line at dusk"></canvas>
 <section class="sheet" id="tip" hidden><h2>Want the whole screen?</h2><p>iPhones only hide the browser bar for apps on the Home Screen. Tap <b style="font:inherit;font-weight:700">Share</b>, then <b style="font:inherit;font-weight:700">Add to Home Screen</b>, and open Flock from there.</p><button id="tipX" style="background:#ffe1bf;padding:0 16px;margin-top:8px">Got it</button></section>
 <section class="sheet"><h2>Next route</h2><p>Who leads each part best. Plan your birds and their order around it.</p><div id="plan" class="plan"></div><button id="reroll" style="background:#ffe1bf;padding:0 16px;margin-top:10px">Different route</button></section>
@@ -68,9 +68,9 @@ summary{font:700 24px/44px "Barlow Condensed",sans-serif;cursor:pointer}
 <b>Swipe twice</b><span>Move up or down one height. The first swipe is a signal, the second one moves you. Swipes count as flaps, so keep the rhythm.</span>
 <b>Swipe left or right</b><span>Move up or drop back one place. Nobody can take the front: when the leader swipes left, they go to the back and everyone moves up.</span>
 <b>Rest</b><span>The leader burns stamina fast. Behind a teammate at your own height you recover: a little in 2nd, more in 3rd, most in 4th. A green arrow by your bar means it's filling, red means it's draining, and two arrows mean fast.</span>
-<b>Perfect flaps</b><span>Perfect gives you stamina back, and Good gives a little. If you're flying alone, they slow the drain instead.</span>
+<b>Perfect flaps</b><span>Clean flaps smooth the air, so every bird behind you at your height recovers faster. Sloppy flaps do the opposite. Perfects also fill the surge faster. Perfect gives you stamina back, and Good gives a little. If you're flying alone, they slow the drain instead.</span>
 <b>Perfect streak</b><span>The corner counter shows your perfects in a row. Good keeps it alive. Early, late or missed flaps start it over. It pauses while you lead.</span>
-<b>Set the pace</b><span>When you lead, your taps make the beat and everyone behind matches it. Faster is quicker but burns stamina. The bright part of the gauge shows a good pace.</span>
+<b>Set the pace</b><span>When you lead, your taps make the beat and everyone behind matches it. Hold it steady and the whole flock rests better. Faster is quicker but burns stamina. The bright part of the gauge shows a good pace.</span>
 <b>Worn out</b><span>Let your bar run nearly empty and it stays red until you're back to 40%. You recover more slowly, and if you're leading you slow everyone down. Swap leaders at around a third.</span>
 <b>Surge</b><span>The line through your flock fills as everyone flaps on the beat. It turns yellow, then blue. When it's full, the whole flock surges.</span>
 <b>The right leader</b><span>The right bird in front flies 13% faster and tires much less. Climbers lead storms, workhorses headwinds, gliders warm air, and sprinters tailwinds and the final stretch. A badge shows who should lead next. Get them to 2nd, then the leader swipes left.</span>
@@ -158,17 +158,17 @@ const BIRDS={
  falcon:{n:'Falcon',c:'sprint',v:1.009,burn:1.1,help:.95,d:'A little slower, lasts longer'},
  hummer:{n:'Hummingbird',c:'sprint',v:1.027,burn:1.21,help:.85,x:1,d:'Top speed, needs a sharp beat'},
  goose:{n:'Goose',c:'work',v:1,burn:1,help:1.2,d:'Good shelter and decent pace'},
- pelican:{n:'Pelican',c:'work',v:.988,burn:.9,help:1.4,d:'Best shelter, slower pace'},
+ pelican:{n:'Pelican',c:'work',v:.993,burn:.9,help:1.4,d:'Best shelter, slower pace'},
  godwit:{n:'Godwit',c:'work',v:1.012,burn:.92,help:1.2,x:1,d:'Record long-distance flier'},
  barhead:{n:'Bar-head',c:'climb',v:1,burn:1,help:1,d:'Strongest pace through storms'},
- crane:{n:'Crane',c:'climb',v:.99,burn:.86,help:1.05,d:'Gentler pace, more stamina'},
+ crane:{n:'Crane',c:'climb',v:.995,burn:.86,help:1.05,d:'Gentler pace, more stamina'},
  vulture:{n:'Vulture',c:'climb',v:1.012,burn:.9,help:1,x:1,d:'Flies higher than any other bird'},
  albatross:{n:'Albatross',c:'glide',v:.997,burn:.65,help:1,d:'Hardly tires in front'},
  stork:{n:'Stork',c:'glide',v:1.004,burn:.78,help:1.05,d:'Quicker, with a bit less stamina'},
  frigate:{n:'Frigatebird',c:'glide',v:1.014,burn:.66,help:.95,x:1,d:'Light, sharp and hard to hold steady'}};
 const SUIT={'Storm above':'climb','Storm below':'climb','Storm with gaps':'climb','Headwind':'work','Tailwind':'sprint','Warm air':'glide'}; // who should be in front
-const SK={mate:{hit:.92,err:0,v:1},easy:{hit:.72,err:.35,v:.97},medium:{hit:.86,err:.12,v:.985},hard:{hit:.95,err:0,v:.995}},PACE={lo:.8,hi:1.24,gain:.3,burn:6,dead:0.06},STA={perfect:1.1,good:0.7,hi:1.7,slope:1.4,lead:4.9,own:0.8,wind:1.5,place:[0,.5,1.2,2],warm:3.6,shape:3},MET=15,SURGE={hit:1.15,miss:3,secs:9,boost:1.12};
-const paceOf=G=>G.bpm/TU.bpm,avgSt=G=>G.b.reduce((n,b)=>n+b.st,0)/4,goodPace=G=>leader(G).st<30?.93:1-G.p/G.total<.17?1.09:1;   // where a sensible leader would sit
+const SK={mate:{hit:.92,err:0,v:1},easy:{hit:.7,err:.35,v:.91},medium:{hit:.86,err:.12,v:.975},hard:{hit:.95,err:0,v:.995}},PACE={lo:.8,hi:1.24,gain:.22,burn:7,dead:0.06},STA={perfect:1.1,good:0.7,hi:1.7,slope:1.4,lead:5.3,own:0.8,wind:1.5,place:[0,.35,.95,1.65],warm:3.6,shape:3},MET=15,SURGE={hit:.85,top:1.4,miss:1.1,secs:9,boost:1.12};
+const paceOf=G=>G.bpm/TU.bpm,avgSt=G=>G.b.reduce((n,b)=>n+b.st,0)/4,goodPace=G=>leader(G).st<30?.94:1-G.p/G.total<.17?1.12:1.06;   // where a sensible leader would sit
 function draft(G,R){const d=tail(R)-tail(G);G.near=d>.4&&d<4.5?1:0}   // close behind the other flock, their slipstream helps you rest
 const tail=G=>G.p-(3*GAP-Math.min(0,...G.b.map(b=>b.off+2.4)))*U;   // the last bird decides the race
 const RIGHT={v:1.13,burn:.6};   // what the right bird in front is worth
@@ -182,15 +182,18 @@ function orderTip(G,i){ // what this player can do to get the right bird in fron
  const z=at<3?B(at+1):null;return z&&!ok(me)&&ok(z)&&!hum(z)?{d:-1,b:z,k:'let'}:null}
 /* ---------- how well a flock flew, out of 100 ---------- */
 function flight(G){const sum=(a,f)=>a.reduce((n,x)=>n+(f(x)||0),0),c=G.course,part=(a,b)=>b>0?clamp(a/b,0,1):0,on=part(sum(G.b,b=>b.on),sum(G.b,b=>b.taps));
- const p={lead:part(sum(c,e=>e.rt)+(G.rt||0),sum(c,e=>e.tt)+(G.tt||0)),sky:part(sum(c,e=>e.gd),sum(c,e=>e.tt)*.85),beat:clamp((on-.35)/.6,0,1),fuel:clamp(1-(G.red||0)/Math.max(1,G.t*4)*3,0,1),pace:clamp((G.p/Math.max(1,G.t*TU.bpm/60)-.98)/.225,0,1)};
+ const p={lead:part(sum(c,e=>e.rt)+(G.rt||0),sum(c,e=>e.tt)+(G.tt||0)),sky:part(sum(c,e=>e.gd),sum(c,e=>e.tt)*.85),beat:clamp((on-.35)/.6,0,1),fuel:clamp(1-(G.red||0)/Math.max(1,G.t*4)*3,0,1),pace:clamp((G.p/Math.max(1,G.t*TU.bpm/60)-1)/.235,0,1)};
  return {...p,all:Math.round(p.lead*25+p.sky*25+p.beat*20+p.pace*20+p.fuel*10)}}
 
-function lift(b,g){b.st=Math.min(100,b.st+(g?STA.good:STA.perfect)*(b.resting?1:.6)*thirst(b));b.up=1}   // a well-timed flap behind someone gives stamina back; on your own it softens the drain
+const WAKE={base:.5,gain:.63,lead:2,ease:.14};
+const shape01=(b,q)=>{b.form+=(q-b.form)*WAKE.ease};   // Perfect 1, Good .5, anything else 0. For the leader: how steady the beat is
+const wake=(G,b)=>{let n=0,t=0;for(const i of G.ord){const a=G.b[i];if(a===b)break;if(a.lane===b.lane){const w=i===G.ord[0]?WAKE.lead:1;t+=a.form*w;n+=w}}return n?WAKE.base+WAKE.gain*t/n:1};   // everyone ahead at your height shapes your rest. The last bird helps nobody else this way
+function lift(G,b,g){b.st=Math.min(100,b.st+(g?STA.good:STA.perfect)*(b.resting?wake(G,b):.6)*thirst(b));b.up=1}   // a well-timed flap behind someone gives stamina back; on your own it softens the drain
 const thirst=b=>STA.hi-STA.slope*b.st/100;   // an emptier bird recovers faster
 function streak(G,b,g){ // g 0 Perfect, 1 Good, 2 Early, 3 Late, 4 missed
  if(leader(G)===b)return;if(g>1&&G.ph<(b.safe||0))return;b.lk=b.sk;if(g===0){b.sk++;b.bs=Math.max(b.bs,b.sk)}else if(g>1)b.sk=0;}
-function beat(G,b,ok){ // every bird's flap feeds one meter; a miss dents it, never empties it
- b.taps++;if(ok)b.on++;else b.slip=1;if(G.remote)return;G.meter+=G.surge?(ok?.45:-2):ok?SURGE.hit:-SURGE.miss;G.meter=clamp(G.meter,0,100);
+function beat(G,b,ok,g=1){ // g 0 is a Perfect, which fills the surge faster. every bird's flap feeds one meter; a miss dents it, never empties it
+ b.taps++;if(ok){b.okT=G.t;b.on++;if(!g)b.pf=(b.pf||0)+1}else b.slip=1;if(G.remote)return;G.meter+=G.surge?(ok?.45:-2):ok?(g?SURGE.hit:SURGE.top):-SURGE.miss;G.meter=clamp(G.meter,0,100);
  if(!G.surge&&G.meter>=100){G.surge=1;G.surges++;G.ev.push({t:'surge'})}}
 function seeded(n){return()=>{n|=0;n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let CLASSIC=false;   // the screen tour always uses the same route
@@ -207,7 +210,7 @@ function makeGame(tu,rand=Math.random,opt={}){ // opt: me (your bird), people (n
  const ids=opt.line||['goose','swift','barhead','albatross'],nm=ids.map(i=>BIRDS[i].n);
  return {rand,p:0,ph:0,t:0,v:1,course,total:course[course.length-1].b+13,fin:course[course.length-1].b,boost:0,ev:[],together:0,bumps:0,done:false,me:my,remote:!!opt.remote,ordT:0,sk:opt.skill||SK.mate,meter:0,surge:0,surges:0,changes:0,bpm:TU.bpm,call:{k:'Cruise',p:0,ph:0},
   ord:[0,1,2,3].sort((a,b)=>X0[a]-X0[b]),   // who is 1st, 2nd, 3rd, 4th. Only a swipe changes it, or a computer bird giving up the front
-  b:ids.map((id,i)=>({id,k:BIRDS[id],on:0,taps:0,i,n:i===my?'You':people[i]||nm[i],who:people[i],you:i===my,net:!!people[i]&&i!==my,person:!!people[i]||i===my,lane:1,y:1,sl:-X0[i]*GAP,off:0,x:-X0[i]*GAP,st:85,rh:.8,q:[],sig:null,sigT:0,gr:[0,0,0,0],rest:0,lead:0,storm:0,low:85,wob:0,wt:0,mv:0,hop:0,bp:0,lc:i===0?1:0,sk:0,bs:0,lk:0,safe:0}))};
+  b:ids.map((id,i)=>({id,k:BIRDS[id],on:0,taps:0,i,n:i===my?'You':people[i]||nm[i],who:people[i],you:i===my,net:!!people[i]&&i!==my,person:!!people[i]||i===my,lane:1,y:1,sl:-X0[i]*GAP,off:0,x:-X0[i]*GAP,st:85,rh:.8,q:[],sig:null,sigT:0,gr:[0,0,0,0],rest:0,lead:0,storm:0,low:85,wob:0,wt:0,mv:0,hop:0,bp:0,lc:i===0?1:0,form:.6,sk:0,bs:0,lk:0,safe:0}))};
 }
 const posOf=(G,b)=>G.p+b.x*U;
 const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -258,10 +261,10 @@ function bump(G,b,o){b.off=.3;b.st=Math.max(0,b.st-4);o.st=Math.max(0,o.st-4);b.
 function flap(G,lag=0){ // every touch is a flap, whether or not it turns into a swipe
  const b=G.b[G.me],W=TU.win*(b.k.x?.7:1),ph=G.ph+lag*G.bpm/60,now=G.t+lag,gap=now-(b.lt??-9),k=Math.round(ph),e=ph-k,a=Math.abs(e),g=a<.12*W?0:a<.25*W?1:e<0?2:3,again=b.tk===k;b.tk=k;
  b.lt=now;if(leader(G)===b){ // in front, your taps make the beat instead of matching it
-  let ok=!again;if(gap>.3&&gap<2){const raw=60/gap,w=clamp(raw,TU.bpm*PACE.lo,TU.bpm*PACE.hi);ok=Math.abs(raw/G.bpm-1)<.3;G.bpm+=clamp((w-G.bpm)*.45,-G.bpm*.055,G.bpm*.055)}
-  G.ph+=(k-G.ph)*.5;b.rh+=((ok?1:.2)-b.rh)*.16;beat(G,b,ok);b.lastG=0;return 0}
- b.gr[g]++;streak(G,b,again?2:g);beat(G,b,g<2&&!again);if(g<2&&!again)lift(b,g);b.rh+=((g<2&&!again?1:.1)-b.rh)*.16;b.off+=1;
- if(g<2&&!again){if(Math.abs(b.off)<6)b.off-=(b.off-.5)*(g?.2:.32);}
+  let ok=!again,sq=ok?.6:0;if(gap>.3&&gap<2){const raw=60/gap,w=clamp(raw,TU.bpm*PACE.lo,TU.bpm*PACE.hi);ok=Math.abs(raw/G.bpm-1)<.3;sq=clamp(1.15-Math.abs(raw/G.bpm-1)*5,0,1);G.bpm+=clamp((w-G.bpm)*.45,-G.bpm*.055,G.bpm*.055)}
+  G.ph+=(k-G.ph)*.5;b.rh+=((ok?1:.2)-b.rh)*.16;shape01(b,sq);beat(G,b,ok,sq>.75?0:1);b.lastG=0;return 0}
+ b.gr[g]++;streak(G,b,again?2:g);shape01(b,again||g>1?0:g?.5:1);beat(G,b,g<2&&!again,g);if(g<2&&!again)lift(G,b,g);b.rh+=((g<2&&!again?1:.1)-b.rh)*.16;b.off+=1;
+ if(Math.abs(b.off)<6)b.off-=(b.off-.5)*(again?0:g>1?.13:g?.22:.32);
  const o=ahead(G,b);if(o&&b.off>2.5&&G.t-G.ordT>1.5)bump(G,b,o);b.off=Math.min(b.off,o?2.6:1.7);b.lastG=g;return g;
 }
 function swipe(G,d){ // up or down: the first one signals, the second one moves
@@ -272,11 +275,12 @@ function swipe(G,d){ // up or down: the first one signals, the second one moves
  b.sig=d;b.sigT=G.ph;b.sigG=g;return {signal:d};
 }
 function step(G,dt){
- const base=TU.bpm/60,bps=G.bpm/60,was=Math.floor(G.ph),R=G.remote,me=G.b[G.me];G.t+=dt;G.ph+=dt*bps;if(Math.floor(G.ph)>was){G.ev.push({t:'beat'});if(!R)G.b.forEach(b=>{if(hum(b))return;const ok=G.rand()<G.sk.hit;if(b!==leader(G)){const q=ok?G.rand()<.6?0:1:4;if(ok)lift(b,q);streak(G,b,q)}b.rh+=((ok?1:0)-b.rh)*.16;beat(G,b,ok)})}
+ const base=TU.bpm/60,bps=G.bpm/60,was=Math.floor(G.ph),R=G.remote,me=G.b[G.me];G.t+=dt;G.ph+=dt*bps;if(Math.floor(G.ph)>was){G.ev.push({t:'beat'});if(!R)G.b.forEach(b=>{if(hum(b))return;const ok=G.rand()<G.sk.hit-(b.k.x?.07:0);const q=ok?G.rand()<(b.k.x?.5:.6)?0:1:4;shape01(b,q>1?0:q?.5:1);if(b!==leader(G)){if(ok)lift(G,b,q);streak(G,b,q)}b.rh+=((ok?1:0)-b.rh)*.16;beat(G,b,ok,q)})}
  if(G.surge){G.meter-=dt*100/SURGE.secs;if(G.meter<=0&&!R){G.meter=0;G.surge=0}}
 G.boost-=dt;
- if(me){const due=Math.floor(G.ph-.45);if(me.tk===undefined)me.tk=due;else if(due>me.tk){me.tk=due;me.rh+=(0-me.rh)*.16;beat(G,me,false);streak(G,me,4)}if(leader(G)===me)me.safe=G.ph+2.5;   // missed beats. A few beats of grace after leading
-  if(leader(G)===me){me.off*=1-Math.min(1,dt*2);if(G.t-(me.lt??G.t)>156/G.bpm)G.bpm=Math.max(TU.bpm*PACE.lo,G.bpm-dt*12)}else{me.off-=dt*bps;me.off=Math.max(me.off,-12)}if(me.sig&&G.ph-me.sigT>2.3)me.sig=null;if(me.cq&&me.cq.length){if(leader(G)!==me)me.cq=[];else if(G.ph>=me.cq[0].at)moveLane(G,me,me.cq.shift().d,true)}}
+ if(me){const due=Math.floor(G.ph-.45);if(me.tk===undefined)me.tk=due;else if(due>me.tk){me.tk=due;me.rh+=(0-me.rh)*.16;shape01(me,0);beat(G,me,false);streak(G,me,4)}if(leader(G)===me)me.safe=G.ph+2.5;   // missed beats. A few beats of grace after leading
+  if(leader(G)===me){me.off*=1-Math.min(1,dt*2);if(G.t-(me.lt??G.t)>156/G.bpm)G.bpm=Math.max(TU.bpm*PACE.lo,G.bpm-dt*12)}else{me.off-=dt*bps;if(me.off<-1.2)me.off+=dt*.3;me.off=Math.max(me.off,-5)}if(me.sig&&G.ph-me.sigT>2.3)me.sig=null;if(me.cq&&me.cq.length){if(leader(G)!==me)me.cq=[];else if(G.ph>=me.cq[0].at)moveLane(G,me,me.cq.shift().d,true)}}
+ {const L=leader(G);if(!R&&!G.tut&&hum(L)&&G.t-Math.max(L.okT||0,G.chg||0)>6){G.ord.push(G.ord.shift());G.ordT=G.t}}
  const e=nextSky(G),to=e?e.a-G.p:99;
  if(!R&&!hum(leader(G))){const w=TU.bpm*(G.sk.v===SK.easy.v?1:goodPace(G));G.bpm+=clamp(w-G.bpm,-dt*7,dt*7)}
  const D=due(G),want=D&&D.to<TU.warn+4&&D.left>4?D.c:null;
@@ -305,11 +309,11 @@ G.boost-=dt;
   if(A.t>.4){let k=0;for(const i of G.ord){if(G.b[i].lane===b.lane)k++;if(i===b.i)break}if(k>2)hit=Math.max(hit,A.t*.9)}
   const bad=hit>.45,z=zoneAt(G,b);b.air=(b.air||0)+(hit-(b.air||0))*Math.min(1,dt*3);b.wind=A.w;b.bad=bad;b.resting=!!rest;let d;
   hurt+=hit;if(bad){b.storm+=dt;if(b.you&&z.e)z.e.storm+=dt}if(b.you)b.off-=dt*.5*hit;
-  const front=b===leader(G),q=rankOf(G,b),tidy=1.12-0.12*b.rh,own=-(STA.own+STA.wind*A.w)*tidy,tk=G.snug||0,fv=G.fan||0,wd=A.w*(1-.7*tk),ease=(STA.place[q]*(1+.55*tk)*(1-.95*fv)+.35*tk)*(.6+.4*b.rh)*thirst(b)*(1-.9*(paceOf(G)-1))*(o||leader(G)).k.help-.8*wd-1.15*fv;d=front?-(STA.lead+STA.wind*A.w)*tidy*b.k.burn*(1-.45*tk+.25*fv)*Math.pow(paceOf(G)>1?Math.max(1,paceOf(G)-PACE.dead):paceOf(G),PACE.burn)*(suited(G,b)?RIGHT.burn:1):own+(ease-own)*rest;d+=(front?2:.55)*tk+(G.slip||0)*(front?1.5:.6);if(rest){if(!bad)b.rest+=dt}else{alone++}if(b===leader(G))b.lead+=dt;
+  const front=b===leader(G),q=rankOf(G,b),tidy=1.12-0.12*b.rh,own=-(STA.own+STA.wind*A.w)*tidy,tk=G.snug||0,fv=G.fan||0,wd=A.w*(1-.7*tk),ease=(STA.place[q]*(1+.55*tk)*(1-.95*fv)+.35*tk)*(.76+.24*b.rh)*wake(G,b)*thirst(b)*(1-.9*(paceOf(G)-1))*(o||leader(G)).k.help-.8*wd-1.15*fv;d=front?-(STA.lead+STA.wind*A.w)*tidy*b.k.burn*(1-.45*tk+.25*fv)*Math.pow(paceOf(G)>1?Math.max(1,paceOf(G)-PACE.dead):paceOf(G),PACE.burn)*(suited(G,b)?RIGHT.burn:1):own+(ease-own)*rest;d+=(front?2:.55)*tk+(G.slip||0)*(front?1.5:.6);if(rest){if(!bad)b.rest+=dt}else{alone++}if(b===leader(G))b.lead+=dt;
   tailw+=A.f/4;head+=A.w/4;if(A.r>.05)d=d*(1-A.r)+A.r*(1.2+2.6*(G.snug||0)-.8*(G.fan||0));
-  d+=(-5-d)*hit;if(b.st<12)b.worn=1;else if(b.st>40)b.worn=0;if(b.worn&&d>0)d*=0.7;b.d=d;b.st=clamp(b.st+d*dt,0,100);b.low=Math.min(b.low,b.st);if(b.st<=0&&!front)spent++});
+  d+=(-5-d)*hit;if(b.st<12)b.worn=1;else if(b.st>30)b.worn=0;if(b.worn&&d>0)d*=0.9;b.d=d;b.st=clamp(b.st+d*dt,0,100);b.low=Math.min(b.low,b.st);if(b.st<=0&&!front)spent++});
  const rhythm=G.b.reduce((s,b)=>s+b.rh*(hum(b)?2:1),0)/(4+G.b.filter(hum).length),h=cnt.filter(Boolean).length;
- let v=(.8+.25*rhythm)*(1-.07*hurt-.05*spent)*(G.boost>0?1.2:1)*(1+.075*(G.fan||0)-.035*(G.snug||0)+.015*(G.slip||0)+tailw*(.03+.2*(G.fan||0)))*(1-head*(.04+.055*alone)*(1-.72*(G.snug||0)+.5*(G.fan||0)))*(1-.08*clamp((30-leader(G).st)/15,0,1))*(leader(G).worn?.84:1)*(G.t-(G.chg??-9)<2?.8:1);   // a tiring leader slows everyone, and so does a change at the front, briefly
+ let v=(.88+.17*rhythm)*(1-.07*hurt-.05*spent)*(G.boost>0?1.2:1)*(1+.075*(G.fan||0)-.035*(G.snug||0)+.015*(G.slip||0)+tailw*(.03+.2*(G.fan||0)))*(1-head*(.04+.055*alone)*(1-.72*(G.snug||0)+.5*(G.fan||0)))*(1-.08*clamp((30-leader(G).st)/15,0,1))*(leader(G).worn?.9:1)*(G.t-(G.chg??-9)<1.6?.86:1);   // a tiring leader slows everyone, and so does a change at the front, briefly
  {const L=leader(G);v*=G.sk.v*L.k.v*(suited(G,L)?RIGHT.v:1)*(G.surge?SURGE.boost:1)}
  v*=1+PACE.gain*(paceOf(G)-1);
  G.v+=(v-G.v)*Math.min(1,dt*2);G.p+=dt*base*G.v;
@@ -318,19 +322,19 @@ G.boost-=dt;
 /* ---- what phones tell each other ---- */
 const r2=x=>Math.round(x*100)/100,num=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
 const goodOrder=o=>Array.isArray(o)&&o.length===4&&[0,1,2,3].every(i=>o.includes(i));
-const snap=G=>[r2(G.t),r2(G.ph),r2(G.p),r2(G.v),r2(G.boost),G.ord,[Math.round(G.meter),G.surge,G.surges],G.together,G.b.map(b=>[b.lane,r2(b.off),Math.round(b.st),b.sig||0,0,r2(b.rh)]),r2(G.bpm),[G.call.k,spots(G),r2(G.call.p),r2(G.call.ph)]];
+const snap=G=>[r2(G.t),r2(G.ph),r2(G.p),r2(G.v),r2(G.boost),G.ord,[Math.round(G.meter),G.surge,G.surges],G.together,G.b.map(b=>[b.lane,r2(b.off),Math.round(b.st),b.sig||0,0,r2(b.rh),r2(b.form)]),r2(G.bpm),[G.call.k,spots(G),r2(G.call.p),r2(G.call.ph)]];
 function applySnap(G,S,late){ // a guest's flight is steered gently toward the host's
  const base=TU.bpm/60,bps=G.bpm/60,mineToSet=G.me>=0&&G.ord[0]===G.me;if(!Array.isArray(S)||!Array.isArray(S[8])||S[8].length!==4)return;
  const v=num(S[3],0,3,1),dp=num(S[1],0,9999,G.ph)+late*bps-G.ph,dq=num(S[2],0,9999,G.p)+late*base*v-G.p;if(!mineToSet){G.bpm=num(S[9],20,300,G.bpm);G.ph+=Math.abs(dp)>1?dp:dp*.2}G.p+=Math.abs(dq)>3?dq:dq*.25;G.v=v;G.boost=num(S[4],-9e9,9,0);
  if(goodOrder(S[5])&&!(G.mine>G.t))G.ord=S[5].slice();if(Array.isArray(S[6])){G.meter=num(S[6][0],0,100,0);G.surge=S[6][1]?1:0;const k=num(S[6][2],0,99,0)|0;if(k>G.surges){G.surges=k;G.ev.push({t:'surge'})}}const tg=num(S[7],0,99,0)|0;if(tg>G.together){G.together=tg;G.ev.push({t:'one',e:nextSky(G)||G.course[0]})}
  if(Array.isArray(S[10])&&!(G.mineC>G.t)){const [k,L,p,ph]=S[10];if(['Cruise','Tuck',...Object.keys(CALLS)].includes(k)&&Array.isArray(L)&&L.length===4){if(k!==G.call.k)G.ev.push({t:'call',k});G.call={k,L:L.map(l=>num(l,0,2,1)|0),p:num(p,0,9999,0),ph:num(ph,0,9999,0),by:G.ord[0]}}}
- S[8].forEach((q,i)=>{const b=G.b[i];b.st+=(num(q[2],0,100,b.st)-b.st)*.5;if(b.you)return;b.lane=num(q[0],0,2,1)|0;b.tx=num(q[1],-14,4,0);const g=num(q[3],-1,1,0)|0;if(g&&!b.sig)b.sigT=G.ph;b.sig=g||null;b.rh=num(q[5],0,1,.8)})}
-const report=(G,C)=>{const b=G.b[G.me];return [b.lane,r2(b.off),r2(b.rh),b.sig||0,r2(C.cost),G.bumps,b.on,b.taps,r2(G.bpm),r2(G.ph),b.bs]};
+ S[8].forEach((q,i)=>{const b=G.b[i];b.st+=(num(q[2],0,100,b.st)-b.st)*.5;if(b.you)return;b.lane=num(q[0],0,2,1)|0;b.tx=num(q[1],-14,4,0);const g=num(q[3],-1,1,0)|0;if(g&&!b.sig)b.sigT=G.ph;b.sig=g||null;b.rh=num(q[5],0,1,.8);b.form=num(q[6],0,1,.6)})}
+const report=(G,C)=>{const b=G.b[G.me];return [b.lane,r2(b.off),r2(b.rh),b.sig||0,r2(C.cost),G.bumps,b.on,b.taps,r2(G.bpm),r2(G.ph),b.bs,r2(b.form),b.pf||0]};
 function applyReport(G,i,q,M){ // the host takes each person's own flying as true, and works out stamina itself
  const b=G.b[i];if(!b||b.you||!Array.isArray(q))return;b.net=true;b.lane=num(q[0],0,2,b.lane)|0;b.q=[];b.tx=num(q[1],-14,4,0);b.rh=num(q[2],0,1,.5);
  const g=num(q[3],-1,1,0)|0;if(g&&!b.sig){b.sigT=G.ph}b.sig=g||null;const c=num(q[4],-9e5,9e5,0);b.st=clamp(b.st+clamp(c-(M.cost||0),-40,10),0,100);M.cost=c;
- b.bs=Math.max(b.bs,num(q[10],0,999,0));
- {const on=num(q[6],0,9999,0),n=num(q[7],0,9999,0),h=clamp(on-(M.on||0),0,6),m=clamp(n-(M.n||0)-(on-(M.on||0)),0,6);for(let j=0;j<h;j++)beat(G,b,true);for(let j=0;j<m;j++)beat(G,b,false);M.on=on;M.n=n}
+ b.bs=Math.max(b.bs,num(q[10],0,999,0));b.form=num(q[11],0,1,.6);const pf=num(q[12],0,9999,0);let P=clamp(pf-(M.pf||0),0,6);M.pf=pf;
+ {const on=num(q[6],0,9999,0),n=num(q[7],0,9999,0),h=clamp(on-(M.on||0),0,6),m=clamp(n-(M.n||0)-(on-(M.on||0)),0,6);for(let j=0;j<h;j++)beat(G,b,true,P-->0?0:1);for(let j=0;j<m;j++)beat(G,b,false);M.on=on;M.n=n}
  if(leader(G)===b&&Number.isFinite(q[8])){G.bpm=clamp(q[8],TU.bpm*PACE.lo,TU.bpm*PACE.hi);const d=num(q[9],0,9999,G.ph)+.08*G.bpm/60-G.ph;G.ph+=Math.abs(d)>1?d:d*.4}
  const k=num(q[5],0,999,0);if(k>(M.bumps||0)){const o=ahead(G,b);if(o){o.st=Math.max(0,o.st-4);o.wob=1}G.bumps+=k-(M.bumps||0);M.bumps=k}}
 const outcome=G=>[r2(G.t),G.together,G.course.map(e=>[e.by??0,r2(e.fit),r2(e.span),e.sh||{},r2(e.tt||0),r2(e.rt||0),r2(e.gd||0)]),G.b.map(b=>[r2(b.lead),r2(b.rest),Math.round(b.low),r2(b.storm),b.on,b.taps,r2(b.wt),b.mv,b.hop,b.bp,b.lc,b.bs]),r2(G.p),G.surges,G.changes,G.bumps,[r2(G.tt||0),r2(G.rt||0),r2(G.red||0)],[...G.ord]];
@@ -445,7 +449,7 @@ const say=(t,g=0)=>{if(!hard)msg={t,g,a:1}};
 let wornSaid=0;function events(){const me0=G.b[G.me];if(me0&&!T){if(me0.worn&&!wornSaid){wornSaid=1;say(leader(G)===me0?'Worn out! Drop back':'Worn out. Rest at the back',1)}else if(!me0.worn)wornSaid=0}for(const e of G.ev.splice(0)){
  if(e.t==='beat')snd(170,.09,.24,'triangle',70);
  if(e.t==='see')snd(300,.35,.16,'sine',200);
- if(e.t==='lead'){if(!e.from.you)say(e.b.you?`${e.from.n} dropped back. You lead`:`${e.b.n} leads`);snd(e.b.you?660:520,.22,.18,'sine',880)}
+ if(e.t==='lead'){if(e.from.you&&!T&&G.t-(e.from.okT||0)>5)say('You stopped flapping. To the back');if(!e.from.you)say(e.b.you?`${e.from.n} dropped back. You lead`:`${e.b.n} leads`);snd(e.b.you?660:520,.22,.18,'sine',880)}
  if(e.t==='surge'){say('Flock surge! Keep the beat');[523,659,784,1047].forEach((f,n)=>setTimeout(()=>snd(f,.25,.16,'triangle'),n*70))}
  if(e.t==='call'){if(!e.same)CB={k:e.k,a:1.7};if(!e.same&&!leader(G).you)[620,820].forEach((f,i)=>setTimeout(()=>snd(f,.12,.17,'triangle'),i*90))}
  if(e.t==='form'&&e.f!=='Cruise')say(e.f==='V'?'V! Flying faster':'Tucked in. Recovering');
@@ -595,7 +599,7 @@ const STOPS=[
  {t:'Your stamina',x:'Green is good. Red means worn out. The arrow shows if it\'s filling or draining.',at:()=>around(G.b[G.me],44,15,26)},
  {t:'The leader',x:'They call the formations and set the pace. Everyone takes turns.',at:()=>{const b=leader(G);return [b.sx-36,b.sy-68,86,124]}},
  {t:'Who should lead',x:'This badge marks the bird that leads best in what\'s coming, and it matches the color. Get that bird to 2nd, then the leader swipes left.',at:()=>{const b=leader(G),s=clamp(Math.min($('race').clientWidth,$('race').clientHeight)*.05,14,34);return [b.sx-32,b.sy-s*1.8-30,s*2.5+54,52]}},
- {t:'Your streak',x:'Every Perfect in a row adds one. Good keeps it alive, but early, late or missed flaps start it over. Perfects also refill your stamina.',at:()=>{const q=skBox($('race').clientHeight);return [q[0],q[1],q[2],q[3]]}},
+ {t:'Your streak',x:'Every Perfect in a row adds one. Good keeps it alive, but early, late or missed flaps start it over. Perfects refill your stamina, and help the birds behind you recover too.',at:()=>{const q=skBox($('race').clientHeight);return [q[0],q[1],q[2],q[3]]}},
  {t:'The other flock',x:'Get all four of your birds home before they do.',at:()=>{const x=R.b.map(b=>b.rx0||0),y=R.b.map(b=>b.ry0||0);return [Math.min(...x)-24,Math.min(...y)-24,Math.max(...x)-Math.min(...x)+118,Math.max(...y)-Math.min(...y)+50]}},
  {t:'Who\'s ahead',x:'How far apart the two flocks are, and whether that\'s changing.',at:()=>dom('gap')},
  {t:'The race bar',x:'Your whole flight, left to right. The red pin is you, the purple pin is them, and the flag is home.',at:()=>dom('track')},
@@ -741,13 +745,13 @@ const WW={url:'https://bekcyzospcruszqtpcpe.supabase.co',key:'sb_publishable_eHp
 const RT=()=>(window.__WWRT||WW.url.replace(/^http/,'ws')+'/realtime/v1/websocket')+`?apikey=${encodeURIComponent(WW.key)}&vsn=1.0.0`;
 const clean=t=>String(t??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,10),BD=['goose','swift','barhead','albatross','pelican','falcon','crane','stork'],okB=x=>BIRDS[x]?x:null,nil8=()=>Array(8).fill(null);
 let N=null,ref=0;
-function link(code){return new Promise((ok,no)=>{let ws,on=false;try{ws=new WebSocket(RT())}catch(e){no(e);return}const topic='realtime:flock6-room-'+code,jr=String(++ref),tm=setTimeout(()=>{if(!on){try{ws.close()}catch(e){}no(new Error('slow'))}},8000);
+function link(code){return new Promise((ok,no)=>{let ws,on=false;try{ws=new WebSocket(RT())}catch(e){no(e);return}const topic='realtime:flock8-room-'+code,jr=String(++ref),tm=setTimeout(()=>{if(!on){try{ws.close()}catch(e){}no(new Error('slow'))}},8000);
  ws.onopen=()=>ws.send(JSON.stringify({topic,event:'phx_join',ref:jr,join_ref:jr,payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}}));
  ws.onmessage=v=>{let m;try{m=JSON.parse(v.data)}catch(e){return}if(m.event==='phx_reply'&&m.ref===jr){clearTimeout(tm);if(m.payload?.status==='ok'){on=true;ok({ws,topic})}else no(new Error('refused'));return}if(m.event==='broadcast'&&N&&N.ws===ws&&m.payload)hear(m.payload.payload||{},m.topic)};
  ws.onerror=()=>{};ws.onclose=()=>{clearTimeout(tm);if(!on)no(new Error('closed'));else if(N&&N.ws===ws)relink()}})}
 function tell(k,d){if(N&&N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify({topic:N.topic,event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:'m',payload:{...d,k,s:N.pid}}}))}
 /* a guest's flying goes to the host alone, on a line of its own, so eight phones stay inside the message limit */
-const lineOf=p=>`realtime:flock6-up-${N.code}-${p}`,joinLine=p=>{if(N?.ws?.readyState===1){const j=String(++ref);N.ws.send(JSON.stringify({topic:lineOf(p),event:'phx_join',ref:j,join_ref:j,payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}}))}};
+const lineOf=p=>`realtime:flock8-up-${N.code}-${p}`,joinLine=p=>{if(N?.ws?.readyState===1){const j=String(++ref);N.ws.send(JSON.stringify({topic:lineOf(p),event:'phx_join',ref:j,join_ref:j,payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}}))}};
 const dropLine=p=>{if(N?.ws?.readyState===1)N.ws.send(JSON.stringify({topic:lineOf(p),event:'phx_leave',ref:String(++ref),payload:{}}))};
 function up(k,d){if(N&&N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify({topic:lineOf(N.pid),event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:'m',payload:{...d,k,s:N.pid}}}))}
 async function relink(){if(!N||N.fix)return;const n=N;n.fix=1;for(let i=0;i<8&&N===n;i++){await new Promise(r=>setTimeout(r,600+i*500));if(N!==n)return;try{const l=await link(n.code);if(N!==n){l.ws.close();return}Object.assign(n,l);n.fix=0;if(!n.host){joinLine(n.pid);tell('hi',{n:n.name,b:S.bird})}else{Object.keys(n.names).forEach(p=>p!==n.pid&&joinLine(p));share()}return}catch(e){}}if(N===n)lost('The connection dropped.')}
